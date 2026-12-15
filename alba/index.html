@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#faf8f4">
+<title>Alba · Estudio de estética facial en Providencia | Demo</title>
+<link rel="stylesheet" href="alba.css">
+</head>
+<body>
+<a class="skip" href="#principal">Ir al contenido</a>
+<header>
+<a href="#inicio" class="brand" aria-label="Alba, inicio"><span data-icon="flower"></span>alba.</a>
+<nav id="menu"><a href="#tratamientos">Tratamientos</a><a href="#zonas">Guía facial</a><a href="#equipo">El estudio</a><a href="#preguntas">Preguntas</a><a href="#contacto">Contacto</a><a href="#admin" class="proLink">Panel demo ↗</a></nav>
+<div class="actions">
+<button class="plain" id="mine" onclick="manage()"><i data-icon="clock"></i>Mi cita</button>
+<button class="primary" onclick="book()"><i data-icon="calendar"></i>Agendar<span> evaluación</span></button>
+<button class="plain" id="toggle" aria-controls="menu" aria-label="Menú" aria-expanded="false"><i data-icon="menu"></i></button>
+</div></header>
+<main id="principal">
+<section id="inicio">
+<div class="heroCopy">
+<div class="overline">Estética facial en Providencia</div>
+<h1>Tu rostro,<br><em>tu esencia.</em></h1>
+<p>Tratamientos inyectables con un enfoque personal. Cuéntanos qué te gustaría cambiar y qué quieres conservar.</p>
+<div class="actions"><button class="primary" onclick="book()">Agendar evaluación <i data-icon="arrow"></i></button><a class="text" href="#tratamientos">Ver tratamientos <i data-icon="down"></i></a></div>
+</div>
+<button id="first" onclick="book();if(draft)jump()"><i data-icon="calendar"></i><span><small>Próxima evaluación</small><b id="soon"></b></span><i data-icon="up"></i></button>
+</section>
+<div class="ribbon"><span><i data-icon="clock"></i>Evaluación de 20 minutos</span><span><i data-icon="flower"></i>Primera consulta sin costo</span><span><i data-icon="pin"></i>Providencia, Santiago</span></div>
+<section id="tratamientos">
+<div class="overline">Carta de servicios</div><h2>Tratamientos <em>inyectables</em></h2>
+<div id="filters" class="pills" role="group" aria-label="Filtrar por objetivo"></div>
+<div id="grid"></div>
+</section>
+<section id="zonas" class="split">
+<div id="face"><img src="rostro.jpg" alt="Rostro frontal para explorar zonas de consulta" loading="lazy"><div id="markers"></div></div>
+<div><div class="overline">Guía facial interactiva</div><h2>¿Qué zona te <em>interesa?</em></h2><p>Elige un punto del rostro o una zona de la lista para explorar los motivos de consulta.</p>
+<div id="zones" class="pills" role="group" aria-label="Zonas del rostro"></div>
+<div id="zoneInfo" aria-live="polite"></div><button class="text" id="fromZone">Agendar evaluación <i data-icon="arrow"></i></button></div>
+</section>
+<section id="pasos"><div class="overline">Tu experiencia en Alba</div><h2>De la primera visita al <em>seguimiento</em></h2>
+<ol><li><h3>Conversamos</h3>Exploramos tus expectativas y resolvemos tus dudas en una consulta de 20 minutos.</li>
+<li><h3>Revisamos opciones</h3>Te explicamos alternativas, riesgos y precios. Puedes llevarte el presupuesto y decidir con calma.</li>
+<li><h3>Coordinamos tu cita</h3>Si hay indicación profesional y decides continuar, reservamos otra fecha para el procedimiento.</li>
+<li><h3>Seguimos en contacto</h3>Recibes indicaciones de cuidado y acordamos cuándo revisar tu evolución.</li></ol></section>
+<section id="equipo" class="split"><div class="studio portrait" role="img" aria-label="Retrato ilustrativo de Emilia"></div><div><div class="overline">Quién te recibe</div><h2>Hola, soy <em>Emilia.</em></h2><p class="quote">“Siempre empiezo con una pregunta. ¿Qué es lo que más te gusta de tu rostro?”</p><p>En Alba te acompaño en tu primera visita. Frente al espejo, podemos conversar sobre lo que buscas y revisar tus opciones sin apuro.</p><button class="text" onclick="book()">Reservar primera visita <i data-icon="arrow"></i></button><small>Perfil ficticio · Imagen generada con IA</small></div></section>
+<section id="galeria"><div class="overline">Providencia, Santiago</div><h2>Dentro de <em>Alba.</em></h2>
+<div class="pair"><button class="studio reception" onclick="gallery(1)">Recepción<i data-icon="expand"></i></button><button class="studio room" onclick="gallery(2)">Sala de atención<i data-icon="expand"></i></button></div></section>
+<section id="preguntas" class="split"><div><div class="overline">Antes de tu visita</div><h2>Preguntas <em>frecuentes</em></h2><button class="text" onclick="whatsapp()">Consultar por WhatsApp <i data-icon="up"></i></button></div>
+<div><details open><summary>¿Qué elijo para mi primera visita?</summary><p>Si tienes dudas, elige «Evaluación inicial». También puedes indicar un tratamiento específico para orientar la conversación.</p></details>
+<details><summary>¿Qué incluye la evaluación?</summary><p>Una conversación presencial de 20 minutos sin costo para conocer tus objetivos y revisar alternativas. El procedimiento se cotiza y agenda por separado.</p></details>
+<details><summary>¿Cómo se determina el precio final?</summary><p>Los precios del catálogo son valores iniciales de ejemplo en pesos chilenos. El presupuesto depende de las zonas y del plan que acuerdes con el profesional.</p></details>
+<details><summary>¿Cómo cambio o cancelo mi hora?</summary><p>Abre «Mi cita» desde el mismo navegador. Puedes elegir una nueva fecha o cancelar la reserva de muestra. Tu hora actual se mantiene hasta que confirmes el cambio.</p><button class="text" onclick="manage()">Abrir mi cita →</button></details>
+<details><summary>¿Se guardan mis datos?</summary><p>La demo guarda la agenda y el catálogo en este navegador si permite almacenamiento local. La cita web se identifica como Visitante web en el panel de muestra. Usa solo datos ficticios.</p></details></div></section>
+<section id="contacto"><div><div class="overline">Contacto</div><h2>Tu primera <em>visita</em></h2><p>Providencia, Santiago de Chile<br><span id="weekly"></span></p></div><div class="actions"><button class="primary" onclick="book()">Agendar evaluación <i data-icon="arrow"></i></button><button class="text" onclick="whatsapp()">WhatsApp <i data-icon="up"></i></button></div></section>
+</main>
+<footer><a class="brand" href="#inicio">alba.</a><span>Demo de portafolio · Diego Ulloa<br>Estudio ficticio, imágenes generadas y precios de muestra.</span><a href="#inicio">Volver arriba ↑</a><a href="#admin" class="proLink">Panel profesional ↗</a></footer><div id="backoffice" hidden></div><div id="toast" role="status" hidden></div>
+<dialog id="modal" aria-label="Alba"><button class="x" aria-label="Cerrar" onclick="modal.close()"><i data-icon="x"></i></button><div id="content"></div></dialog>
+<script src="alba.js"></script>
+</body></html>
