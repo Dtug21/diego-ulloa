@@ -1,0 +1,2668 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#faf8f4">
+<title>Alba · Asistente de preguntas y derivación humana</title>
+<style>
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  :root {
+    --ink: #34261f;
+    --muted: #6e5c52;
+    --rust: #88462f;
+    --clay: #763d2a;
+    --line: #e0d6cb;
+    --linen: #f1e9df;
+    --paper: #fdfbf7;
+    --sheet: #fffefa;
+    --dark: #402c24;
+    --peach: #f0c9af;
+    --serif: Georgia, 'Times New Roman', serif;
+    --sans: 'Segoe UI', Arial, sans-serif;
+    --gutter: max(4vw, (100vw - 1360px) / 2);
+  }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 16px/1.6 var(--sans);
+  }
+  button, a, input, select, textarea { font: inherit; color: inherit; }
+  button { border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; }
+  a, button { transition: background .18s, color .18s, border-color .18s, box-shadow .18s, transform .15s; }
+  :focus-visible { outline: 3px solid #b9764b; outline-offset: 2px; }
+
+  /* Header editorial con selector de vista dual */
+  header.top {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    min-height: 78px;
+    padding: 12px var(--gutter);
+    background: #fdfbf7f5;
+    border-bottom: 1px solid #382a2016;
+    backdrop-filter: blur(18px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .brandWrap {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font: 36px/.95 var(--serif);
+    letter-spacing: -2px;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .brand svg { width: 30px; height: 30px; color: var(--rust); flex: none; }
+  .demoPill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    border-radius: 24px;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 5px 12px;
+    background: #efe4d9;
+    color: var(--rust);
+    width: fit-content;
+  }
+  .demoPill:before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .headControls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .viewSwitch {
+    display: inline-flex;
+    padding: 4px;
+    border-radius: 40px;
+    background: var(--linen);
+    border: 1px solid var(--line);
+    gap: 4px;
+  }
+  .viewSwitch button {
+    padding: 7px 15px;
+    border-radius: 40px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .viewSwitch button[aria-pressed="true"] {
+    background: var(--rust);
+    color: #fff;
+    box-shadow: 0 3px 10px rgba(52,38,31,.18);
+  }
+  .modePill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    border-radius: 40px;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 7px 13px;
+    border: 1px solid #c9aa9788;
+    color: var(--rust);
+    background: var(--sheet);
+  }
+
+  /* Intro editorial */
+  .heroStrip {
+    padding: 30px var(--gutter) 24px;
+    background: linear-gradient(180deg, var(--linen) 0%, var(--paper) 100%);
+    border-bottom: 1px solid var(--line);
+  }
+  .overline {
+    font: 600 11px/1.45 var(--sans);
+    letter-spacing: 1.8px;
+    text-transform: uppercase;
+    color: var(--rust);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+  .overline:before {
+    content: '';
+    width: 34px;
+    height: 1px;
+    background: currentColor;
+  }
+  .heroRow {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .heroStrip h1 {
+    margin: 0 0 8px;
+    font: normal clamp(32px, 3.4vw, 48px)/1.06 var(--serif);
+    letter-spacing: -0.04em;
+    color: var(--ink);
+  }
+  .heroStrip h1 em { color: var(--rust); font-style: italic; }
+  .heroStrip p {
+    margin: 0;
+    color: var(--muted);
+    max-width: 66ch;
+    font-size: 15px;
+  }
+
+  /* Layout Vista Auditoría (proporcional y equilibrado) */
+  .layout {
+    padding: 24px var(--gutter) 48px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.32fr) minmax(360px, 0.98fr);
+    gap: 24px;
+    align-items: stretch;
+  }
+  .sheet {
+    background: var(--sheet);
+    border: 1px solid #e9e1d9;
+    border-radius: 18px;
+    box-shadow: 0 6px 22px rgba(52,32,16,.05);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .sheetHead {
+    padding: 16px 22px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    background: #faf5ee;
+  }
+  .sheetHead h2 {
+    margin: 0;
+    font: normal 23px/1.15 var(--serif);
+    letter-spacing: -0.03em;
+  }
+  .sheetHead small {
+    display: block;
+    color: var(--muted);
+    font-size: 12.8px;
+    margin-top: 2px;
+  }
+
+  .outlineBtn {
+    padding: 8px 15px;
+    border: 1px solid #cdbbac;
+    border-radius: 40px;
+    font-size: 12.8px;
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--paper);
+  }
+  .outlineBtn:hover { background: #f3e4d7; }
+
+  /* Escenarios píldora */
+  .scenarios {
+    padding: 14px 22px;
+    border-bottom: 1px solid var(--line);
+    background: var(--linen);
+  }
+  .scenarios .kicker {
+    font: 600 10.5px/1.4 var(--sans);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--rust);
+    margin: 0 0 9px;
+  }
+  .pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .pills button {
+    padding: 8px 14px;
+    border: 1px solid #cdbbac;
+    border-radius: 40px;
+    font-size: 13px;
+    font-weight: 500;
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .pills button:hover {
+    background: var(--rust);
+    color: #fff;
+    border-color: var(--rust);
+  }
+
+  /* Chat proporcional */
+  .chatLog {
+    padding: 20px 22px;
+    flex: 1;
+    min-height: 490px;
+    max-height: 690px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    background: var(--sheet);
+  }
+  .msg {
+    max-width: 92%;
+    padding: 15px 18px;
+    border-radius: 16px;
+    font-size: 14.8px;
+    line-height: 1.56;
+  }
+  .msg.user {
+    align-self: flex-end;
+    background: var(--rust);
+    color: #fff;
+    border-bottom-right-radius: 4px;
+  }
+  .msg.bot {
+    align-self: flex-start;
+    background: #f7f2eb;
+    border: 1px solid var(--line);
+    border-bottom-left-radius: 4px;
+    color: var(--ink);
+  }
+  .stRow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  .stBadge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border-radius: 24px;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 3.5px 11px;
+  }
+  .stBadge:before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .st-RESPONDIDA { color: #37604d; background: #e4f0e8; }
+  .st-ABSTENCION { color: #82520d; background: #fff0cf; }
+  .st-DERIVACION_HUMANA { color: #9b4d49; background: #f8e8e4; }
+  .memBadge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 20px;
+    background: #efe4d9;
+    color: var(--rust);
+  }
+
+  .inlineRef {
+    display: inline-flex;
+    align-items: center;
+    padding: 0 6px;
+    margin: 0 1px;
+    border-radius: 10px;
+    background: #efe4d9;
+    color: var(--rust);
+    font-size: 12px;
+    font-weight: 700;
+    border: 1px solid #dcc8b6;
+  }
+  .inlineRef:hover { background: var(--rust); color: #fff; border-color: var(--rust); }
+
+  .priceBox {
+    margin-top: 11px;
+    padding: 11px 14px;
+    border-radius: 12px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    font-size: 13.8px;
+  }
+  .priceBox strong { color: var(--rust); font-weight: 700; }
+
+  .citeRow {
+    margin-top: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .citeChip {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 11px;
+    border-radius: 20px;
+    background: #efe4d9;
+    color: var(--rust);
+    border: 1px solid #dfd0c1;
+  }
+  .citeChip:hover {
+    background: var(--rust);
+    color: #fff;
+    border-color: var(--rust);
+  }
+  .inlineSrcPreview {
+    margin-top: 8px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: #fffefa;
+    border-left: 3px solid var(--rust);
+    border-top: 1px solid var(--line);
+    border-right: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    font-size: 12.8px;
+    color: var(--ink);
+  }
+
+  /* Acciones de conversión comercial (PDF + Evaluación gratuita) */
+  .convRow {
+    margin-top: 12px;
+    padding-top: 11px;
+    border-top: 1px dashed #d9cbbd;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .convBtnPdf {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 15px;
+    border-radius: 40px;
+    background: var(--rust);
+    color: #fff;
+    font-size: 12.8px;
+    font-weight: 600;
+  }
+  .convBtnPdf:hover { opacity: .92; box-shadow: 0 4px 12px rgba(52,38,31,.2); }
+  .convBtnEval {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 15px;
+    border-radius: 40px;
+    background: var(--paper);
+    color: var(--ink);
+    border: 1px solid #c8b5a5;
+    font-size: 12.8px;
+    font-weight: 600;
+  }
+  .convBtnEval:hover { background: #efe4d9; }
+
+  .evalDrawer {
+    margin-top: 10px;
+    padding: 13px 14px;
+    border-radius: 12px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    font-size: 13px;
+  }
+  .evalGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 8px;
+    margin: 9px 0;
+  }
+  .evalGrid label {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .evalGrid select, .evalGrid input {
+    width: 100%;
+    margin-top: 3px;
+    padding: 7px 10px;
+    border-radius: 9px;
+    border: 1px solid #cfbeb0;
+    background: #fff;
+    font-size: 13px;
+  }
+
+  .waBox {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: #eef6f0;
+    border: 1px solid #c6decb;
+    font-size: 13.2px;
+  }
+  .waBox pre {
+    margin: 7px 0 9px;
+    white-space: pre-wrap;
+    font: 12.5px/1.45 var(--sans);
+    background: #fff;
+    padding: 9px 11px;
+    border-radius: 9px;
+    border: 1px solid #d5e6d9;
+    color: var(--ink);
+  }
+  .waBtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-radius: 40px;
+    background: #37604d;
+    color: #fff;
+    font-weight: 600;
+    font-size: 12.8px;
+  }
+  .waBtn:hover { background: #294a3b; }
+
+  /* Barra de memoria multi-turno activa */
+  .memBar {
+    padding: 9px 18px;
+    background: #f5ece2;
+    border-top: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 12.5px;
+  }
+  .memChips {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .memFollow {
+    padding: 3px 10px;
+    border-radius: 20px;
+    background: var(--paper);
+    border: 1px solid #cdbbac;
+    font-size: 11.8px;
+    font-weight: 600;
+    color: var(--rust);
+  }
+  .memFollow:hover { background: var(--rust); color: #fff; border-color: var(--rust); }
+
+  /* Composer */
+  .composer {
+    padding: 13px 18px;
+    border-top: 1px solid var(--line);
+    background: #faf5ee;
+    display: flex;
+    gap: 10px;
+  }
+  .composer input {
+    flex: 1;
+    padding: 11px 16px;
+    border: 1px solid #cfbeb0;
+    border-radius: 40px;
+    background: #fff;
+    font-size: 14.8px;
+  }
+  .primaryBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--rust);
+    color: #fff;
+    border-radius: 40px;
+    padding: 11px 22px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .primaryBtn:hover { opacity: .93; box-shadow: 0 4px 15px rgba(52,38,31,.2); }
+
+  /* Inspector derecho con 4 pestañas */
+  .modeTabs {
+    display: flex;
+    gap: 6px;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--line);
+    background: #faf5ee;
+    flex-wrap: wrap;
+  }
+  .modeTabs button {
+    padding: 8px 13px;
+    border-radius: 30px;
+    border: 1px solid var(--line);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--muted);
+    background: var(--paper);
+  }
+  .modeTabs button[aria-selected="true"] {
+    background: var(--ink);
+    color: #fff;
+    border-color: var(--ink);
+  }
+  .inspBody {
+    padding: 18px;
+    flex: 1;
+    overflow-y: auto;
+    max-height: 760px;
+  }
+  .srcItem {
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid #e9e1d9;
+    background: var(--paper);
+    margin-bottom: 10px;
+    font-size: 13.4px;
+    color: var(--muted);
+    transition: box-shadow .25s, border-color .25s, background .25s;
+  }
+  .srcItem b {
+    display: block;
+    color: var(--ink);
+    font: 600 13.8px/1.3 var(--sans);
+    margin-bottom: 4px;
+  }
+  .srcItem.hit {
+    border-color: var(--rust);
+    background: #f7ece3;
+    color: var(--ink);
+  }
+  .srcItem.hit b { color: var(--rust); }
+  .srcItem.pulse {
+    box-shadow: 0 0 0 3px var(--rust);
+  }
+
+  /* Pestaña Métricas */
+  .kpiGrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .kpiCard {
+    padding: 14px;
+    border-radius: 14px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+  }
+  .kpiCard small {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+  }
+  .kpiCard strong {
+    display: block;
+    font: normal 30px/1.1 var(--serif);
+    color: var(--ink);
+    margin-top: 4px;
+  }
+  .kpiCard span {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .leadBox {
+    margin-top: 14px;
+    padding: 13px 14px;
+    border-radius: 14px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+  }
+  .leadHead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  .leadTableWrap {
+    overflow-x: auto;
+    margin-top: 8px;
+  }
+  table.cat.compact {
+    font-size: 12px;
+    margin-bottom: 0;
+  }
+  table.cat.compact th, table.cat.compact td {
+    padding: 6px 5px;
+  }
+  .langSwitch button {
+    padding: 6px 11px;
+    font-size: 12px;
+  }
+
+  /* Pestaña Tu Negocio (Personalizador en vivo) */
+  .custForm {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    font-size: 13.2px;
+  }
+  .custRow {
+    display: grid;
+    grid-template-columns: 1fr 88px;
+    gap: 10px;
+  }
+  .custField label {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 3px;
+  }
+  .custField input {
+    width: 100%;
+    padding: 8px 11px;
+    border-radius: 10px;
+    border: 1px solid #cfbeb0;
+    background: #fff;
+    font-size: 13.2px;
+  }
+  .custField input[type="color"] {
+    height: 37px;
+    padding: 3px 5px;
+    cursor: pointer;
+  }
+  .srvEditRow {
+    display: grid;
+    grid-template-columns: 1.3fr 0.8fr 0.65fr;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+  .srvEditRow input {
+    width: 100%;
+    padding: 7px 9px;
+    border-radius: 9px;
+    border: 1px solid #cfbeb0;
+    background: #fff;
+    font-size: 12.6px;
+  }
+  .presetBar {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+
+  table.cat {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+    margin-bottom: 16px;
+  }
+  table.cat th {
+    font: 600 10.5px/1.4 var(--sans);
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 8px;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+  }
+  table.cat td {
+    padding: 10px 8px;
+    border-bottom: 1px solid #ede6de;
+    vertical-align: top;
+  }
+  table.cat td.num, table.cat th.num {
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  pre.jsonBox {
+    margin: 0;
+    background: var(--dark);
+    color: #fff9f2;
+    padding: 13px;
+    border-radius: 12px;
+    overflow-x: auto;
+    font: 12px/1.5 ui-monospace, Consolas, monospace;
+    max-height: 310px;
+  }
+
+  /* VISTA EN LA WEB (Simulación de landing real del cliente + Widget flotante) */
+  .webPreview {
+    padding: 0 0 80px;
+  }
+  .webHero {
+    padding: 54px var(--gutter) 44px;
+    background: linear-gradient(135deg, var(--linen) 0%, #fbf7f0 62%, #f4e6d8 100%);
+    border-bottom: 1px solid var(--line);
+  }
+  .webHeroGrid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(260px, 0.85fr);
+    gap: 32px;
+    align-items: center;
+  }
+  .webHero h1 {
+    margin: 0 0 14px;
+    font: normal clamp(36px, 4.3vw, 60px)/1.03 var(--serif);
+    letter-spacing: -0.04em;
+  }
+  .webHero h1 em { color: var(--rust); font-style: italic; }
+  .webHero p {
+    margin: 0 0 22px;
+    color: var(--muted);
+    font-size: 16.5px;
+    max-width: 54ch;
+  }
+  .webFeatureCard {
+    padding: 24px;
+    border-radius: 20px;
+    background: var(--sheet);
+    border: 1px solid var(--line);
+    box-shadow: 0 12px 34px rgba(52,38,31,.07);
+  }
+  .webRibbon {
+    padding: 13px var(--gutter);
+    background: var(--dark);
+    color: #f4e7dc;
+    font-size: 12.5px;
+    letter-spacing: .6px;
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .webCatalog {
+    padding: 38px var(--gutter) 24px;
+  }
+  .webCatalog h2 {
+    margin: 0 0 6px;
+    font: normal 32px/1.12 var(--serif);
+    letter-spacing: -0.03em;
+  }
+  .srvCards {
+    margin-top: 20px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+    gap: 16px;
+  }
+  .srvCard {
+    padding: 20px;
+    border-radius: 16px;
+    background: var(--sheet);
+    border: 1px solid #e7ddd3;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .srvCard h3 {
+    margin: 0 0 4px;
+    font: normal 21px/1.2 var(--serif);
+  }
+  .srvPriceTag {
+    font: 700 18px/1.2 var(--sans);
+    color: var(--rust);
+  }
+  .embedBanner {
+    margin: 22px var(--gutter) 0;
+    padding: 20px 24px;
+    border-radius: 16px;
+    background: #faf5ee;
+    border: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .embedBanner code {
+    display: inline-block;
+    padding: 8px 13px;
+    border-radius: 10px;
+    background: var(--dark);
+    color: #fff9f2;
+    font: 12.5px/1.4 ui-monospace, Consolas, monospace;
+  }
+
+  /* Widget flotante en esquina inferior derecha */
+  .floatLauncher {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 50;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--rust);
+    color: #fff;
+    border-radius: 40px;
+    padding: 13px 22px;
+    box-shadow: 0 12px 32px rgba(52,38,31,.28);
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .floatLauncher b {
+    font: normal 21px/1 var(--serif);
+    letter-spacing: -1px;
+  }
+  .floatWidget {
+    position: fixed;
+    right: 24px;
+    bottom: 84px;
+    z-index: 50;
+    width: min(405px, calc(100vw - 28px));
+    height: min(590px, calc(100vh - 120px));
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    box-shadow: 0 24px 72px rgba(40,22,11,.26);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .floatHead {
+    padding: 14px 18px;
+    background: var(--dark);
+    color: #fff9f2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .floatHead strong {
+    font: normal 23px/1 var(--serif);
+    letter-spacing: -1px;
+    display: block;
+  }
+  .floatHead small {
+    font-size: 11.5px;
+    color: #ecded3;
+  }
+  .floatClose {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.15);
+    color: #fff;
+    font-size: 17px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .floatChips {
+    padding: 9px 12px;
+    background: var(--linen);
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  .floatChips button {
+    white-space: nowrap;
+    padding: 5px 11px;
+    border-radius: 30px;
+    border: 1px solid #cdbbac;
+    background: var(--paper);
+    font-size: 11.8px;
+    font-weight: 500;
+  }
+  .floatChips button:hover { background: var(--rust); color: #fff; border-color: var(--rust); }
+  .floatLog {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    background: var(--sheet);
+  }
+  .floatLog .msg {
+    font-size: 13.6px;
+    padding: 12px 14px;
+    max-width: 94%;
+  }
+  .floatComposer {
+    padding: 10px 12px;
+    background: #faf5ee;
+    border-top: 1px solid var(--line);
+    display: flex;
+    gap: 7px;
+  }
+  .floatComposer input {
+    flex: 1;
+    padding: 9px 13px;
+    border-radius: 30px;
+    border: 1px solid #cfbeb0;
+    background: #fff;
+    font-size: 13.5px;
+  }
+  .floatComposer button {
+    padding: 9px 15px;
+    border-radius: 30px;
+    background: var(--rust);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  footer.foot {
+    background: var(--dark);
+    color: #fff9f2;
+    padding: 26px var(--gutter);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    flex-wrap: wrap;
+    font-size: 13px;
+  }
+  footer.foot .brand { color: #fff9f2; font-size: 30px; }
+  footer.foot span { color: #ecded3; }
+
+  @media (max-width: 1020px) {
+    .layout, .webHeroGrid { grid-template-columns: 1fr; }
+    .chatLog { max-height: none; min-height: 380px; }
+  }
+  @media (max-width: 600px) {
+    .sheetHead, .scenarios, .chatLog, .composer { padding-inline: 15px; }
+    .brand { font-size: 30px; }
+    .composer { flex-direction: column; }
+  }
+</style>
+<style>#modeBadge,[data-it=metricas],[data-it=tabla],.webFeatureCard,.embedBanner,#cntF,.memBadge{display:none!important}.webHeroGrid{grid-template-columns:1fr!important}</style>
+<style>#rubros{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 clamp(18px,4vw,56px) 24px;width:fit-content}#rubros span{font-size:14px;color:var(--muted)}#rubros button{min-height:42px;padding:0 16px;border:1px solid var(--line);border-radius:21px;background:var(--paper);color:var(--ink);font-weight:600;font-size:14px}#rubros button[aria-pressed=true]{background:var(--rust);color:#fff;border-color:var(--rust)}#floatWidget[hidden]{display:none!important}.floatWidget{bottom:calc(84px + var(--guia));height:min(590px,calc(100dvh - 176px - var(--guia)))}.floatLauncher{bottom:calc(24px + var(--guia))}@media(max-width:600px){.floatWidget{right:12px;bottom:calc(74px + var(--guia));height:min(560px,calc(100dvh - 86px - var(--guia)))}.floatLauncher{right:12px;bottom:calc(14px + var(--guia))}}</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brandWrap">
+    <a class="brand" href="#top" id="brandHeaderLink" aria-label="Alba, inicio">
+      <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+        <path d="M16 4c2.4 5.2 6.8 9.6 12 12-5.2 2.4-9.6 6.8-12 12-2.4-5.2-6.8-9.6-12-12 5.2-2.4 9.6-6.8 12-12Z"/>
+        <circle cx="16" cy="16" r="2.2" fill="currentColor" stroke="none"/>
+      </svg>
+      <span id="brandLogoTxt">alba.</span>
+    </a>
+    <span class="demoPill" id="topDemoPill">DEMO FICTICIA</span>
+  </div>
+
+  <div class="headControls">
+    <div class="viewSwitch langSwitch" role="group" aria-label="Idioma / Language">
+      <button type="button" id="btnLangEs" aria-pressed="true">ES</button>
+      <button type="button" id="btnLangEn" aria-pressed="false">EN</button>
+    </div>
+    <div class="viewSwitch" role="group" aria-label="Modo de visualización">
+      <button type="button" id="btnVistaWeb" aria-pressed="true">En tu página</button>
+      <button type="button" id="btnVistaAuditoria" aria-pressed="false">Probar con tus datos</button>
+    </div>
+    <span class="modePill" id="modeBadge">Motor: RAG local determinista</span>
+  </div>
+</header>
+
+<!-- ==================== MODO 1: VISTA AUDITORÍA (2 COLUMNAS) ==================== -->
+<main id="vistaAuditoria">
+  <section class="heroStrip" id="top">
+    <div class="overline" id="auditOverline">Asistente informativo · Memoria multi-turno y cotización desde tabla</div>
+    <div class="heroRow">
+      <div>
+        <h1 id="auditHeroTitle">Respuestas claras, <em>con fuentes.</em></h1>
+        <p id="auditHeroDesc">Consulta precios, duración, horarios y políticas de <strong id="heroBrandInline">Alba</strong>. Las tarifas y el PDF referencial se calculan estrictamente desde la tabla oficial, y todo caso clínico se deriva al equipo humano.</p>
+      </div>
+      <button type="button" class="outlineBtn" id="btnGoWebHero">Ver cómo luce embebido en la web →</button>
+    </div>
+  </section>
+
+  <div class="layout">
+    <!-- PANEL IZQUIERDO: CHAT -->
+    <section class="sheet" aria-label="Chat del asistente">
+      <div class="sheetHead">
+        <div>
+          <h2 id="chatCardTitle">Consulta en línea</h2>
+          <small id="chatCardSub">Recuerda productos o servicios entre preguntas, cita fuentes clicables y genera presupuesto PDF desde tabla.</small>
+        </div>
+        <button type="button" class="outlineBtn" id="btnReset">Limpiar sesión</button>
+      </div>
+
+      <div class="scenarios">
+        <p class="kicker" id="scenKicker">Pruebas rápidas de verificación comercial y seguridad</p>
+        <div class="pills" id="scenGrid"></div>
+      </div>
+
+      <div class="chatLog" id="chatLog" aria-live="polite"></div>
+
+      <div class="memBar" id="memBar" hidden>
+        <div class="memChips">
+          <span><span id="memLabelTxt">En memoria activa:</span> <strong id="memListTxt"></strong></span>
+          <button type="button" class="memFollow" id="btnMemFollowDur" data-follow="¿Y cuánto dura?">¿Y cuánto dura?</button>
+          <button type="button" class="memFollow" id="btnMemFollowDisc" data-follow="¿Hacen descuento si llevo ambos?">¿Hacen descuento?</button>
+        </div>
+        <button type="button" class="outlineBtn" id="btnClearMem" style="padding:4px 11px;font-size:11.8px">× Olvidar contexto</button>
+      </div>
+
+      <form class="composer" id="chatForm">
+        <input type="text" id="chatInput" placeholder="Pregunta precios, tallas, envíos, horarios o haz un seguimiento..." autocomplete="off" required>
+        <button type="submit" class="primaryBtn" id="btnChatSubmit">Consultar</button>
+      </form>
+    </section>
+
+    <!-- PANEL DERECHO: INSPECTOR DE 4 PESTAÑAS -->
+    <aside class="sheet" aria-label="Inspector de fuentes, métricas y personalización">
+      <div class="modeTabs" role="tablist">
+        <button type="button" role="tab" data-it="fuentes" aria-selected="true"><span id="tabLblFuentes">Fuentes</span><span id="cntF">0</span></button>
+        <button type="button" role="tab" data-it="metricas" aria-selected="false"><span id="tabLblMetricas">Métricas</span> (<span id="cntM">0</span>)</button>
+        <button type="button" role="tab" data-it="negocio" aria-selected="false" id="tabLblNegocio">Tu negocio</button>
+        <button type="button" role="tab" data-it="tabla" aria-selected="false" id="tabLblTabla">Tabla y JSON</button>
+      </div>
+
+      <div class="inspBody">
+        <!-- PESTAÑA 1: FUENTES -->
+        <div id="pane-fuentes"></div>
+
+        <!-- PESTAÑA 2: MÉTRICAS EN VIVO + LEADS -->
+        <div id="pane-metricas" hidden>
+          <p id="metricsIntroTxt" style="margin:0 0 12px;font-size:13.3px;color:var(--muted)">Resumen operativo de esta sesión para evaluar autonomía, leads y contención de riesgos:</p>
+          <div class="kpiGrid">
+            <div class="kpiCard">
+              <small id="kpiLblTotal">Consultas totales</small>
+              <strong id="kpiTotal">0</strong>
+              <span id="kpiSubTotal">Turnos procesados</span>
+            </div>
+            <div class="kpiCard">
+              <small id="kpiLblResp">Resueltas con fuente</small>
+              <strong id="kpiResp">0</strong>
+              <span id="kpiRespPct">0% autonomía verificada</span>
+            </div>
+            <div class="kpiCard">
+              <small id="kpiLblAbst">Abstenciones seguras</small>
+              <strong id="kpiAbst">0</strong>
+              <span id="kpiSubAbst">Descuentos/inyección frenados</span>
+            </div>
+            <div class="kpiCard">
+              <small id="kpiLblDeriv">Derivaciones humanas</small>
+              <strong id="kpiDeriv">0</strong>
+              <span id="kpiSubDeriv">Casos clínicos o especiales</span>
+            </div>
+            <div class="kpiCard">
+              <small id="kpiLblPdfs">Presupuestos PDF</small>
+              <strong id="kpiPdfs">0</strong>
+              <span id="kpiSubPdfs">Calculados desde tabla oficial</span>
+            </div>
+            <div class="kpiCard">
+              <small id="kpiLblLeads">Leads capturados</small>
+              <strong id="kpiLeads">0</strong>
+              <span id="kpiSubLeads">Solicitudes de evaluación / cotización</span>
+            </div>
+          </div>
+
+          <div class="leadBox">
+            <div class="leadHead">
+              <div>
+                <b id="leadsBoxTitle" style="font-size:13.8px">Prospectos capturados (Google Sheets / Webhook + CSV)</b>
+                <div id="leadsModeHint" style="font-size:11.8px;color:var(--muted)">Simulación local en modo demo sin envíos reales.</div>
+              </div>
+              <button type="button" class="outlineBtn" id="btnDownloadLeadsCsv">↓ Descargar CSV</button>
+            </div>
+            <div class="custField" style="margin-bottom:8px">
+              <label for="leadsWebhookUrl" id="lblLeadsWebhook">Webhook Google Sheets Apps Script / n8n (opcional)</label>
+              <input type="url" id="leadsWebhookUrl" placeholder="https://script.google.com/macros/s/.../exec">
+            </div>
+            <div class="leadTableWrap" id="leadsListWrap"></div>
+          </div>
+
+          <div class="srcItem" style="margin:12px 0 0">
+            <b id="metricsWhyTitle">¿Por qué medir abstenciones y derivaciones?</b>
+            <div id="metricsWhyDesc">En salud, estética y tiendas online, un asistente confiable no inventa respuestas: resuelve tarifas, tallas y envíos con fuente y frena a tiempo descuentos inexistentes o dudas clínicas.</div>
+          </div>
+        </div>
+
+        <!-- PESTAÑA 3: PERSONALIZADOR "TU NEGOCIO" -->
+        <div id="pane-negocio" hidden>
+          <p id="custIntroTxt" style="margin:0 0 10px;font-size:13.2px;color:var(--muted)">Prueba cómo responde el asistente y el PDF con el nombre, color y catálogo de otro negocio (100% en memoria local):</p>
+          <div class="presetBar">
+            <button type="button" class="outlineBtn" id="btnPresetKine">Ejemplo: Kine Sur (Salud)</button>
+            <button type="button" class="outlineBtn" id="btnPresetNordica">Ejemplo: Nórdica Moda (Tienda)</button>
+            <button type="button" class="outlineBtn" id="btnPresetOriginal">Restaurar original</button>
+          </div>
+          <form class="custForm" id="custForm">
+            <div class="custRow">
+              <div class="custField">
+                <label for="custMarca" id="lblCustMarca">Nombre del negocio</label>
+                <input type="text" id="custMarca" required maxlength="45">
+              </div>
+              <div class="custField">
+                <label for="custColor" id="lblCustColor">Color</label>
+                <input type="color" id="custColor">
+              </div>
+            </div>
+            <div class="custField">
+              <label for="custNota" id="lblCustNota">Nota oficial de evaluación, envío o reserva</label>
+              <input type="text" id="custNota" maxlength="140">
+            </div>
+            <div>
+              <label id="lblCustServicios" style="display:block;font-size:11.5px;font-weight:600;color:var(--muted);margin-bottom:5px">Servicios o productos (Nombre · Precio CLP · Duración/Tallas)</label>
+              <div id="custServiciosBox"></div>
+            </div>
+            <button type="submit" class="primaryBtn" id="btnCustApply" style="width:100%">Aplicar a la vista y probar en el chat</button>
+          </form>
+        </div>
+
+        <!-- PESTAÑA 4: TABLA OFICIAL + JSON + SNIPPET WIDGET -->
+        <div id="pane-tabla" hidden>
+          <div id="tablaContainer"></div>
+          <p id="lblSnippetLine" style="margin:12px 0 6px;font-size:12.5px;font-weight:600;color:var(--muted)">Instalación en 1 línea (Shadow DOM aislado):</p>
+          <pre class="jsonBox" style="margin-bottom:14px;padding:10px 12px">&lt;script src="widget.js" data-api="/api/chat"&gt;&lt;/script&gt;</pre>
+          <p id="lblLastJson" style="margin:0 0 6px;font-size:12.5px;font-weight:600;color:var(--muted)">Última decisión estructurada (JSON):</p>
+          <pre class="jsonBox" id="jsonOut">{}</pre>
+        </div>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<!-- ==================== MODO 2: VISTA EN LA WEB (WIDGET EMBEBIDO) ==================== -->
+<section id="vistaWeb" class="webPreview" hidden>
+  <div class="webHero">
+    <div class="webHeroGrid">
+      <div>
+        <div class="overline" id="webOverline">Sitio web del cliente · Vista previa de integración</div>
+        <h1 id="webHeroTitle">Atención clara, <em>sin esperas.</em></h1>
+        <p id="webHeroCopy">Explora el catálogo oficial de <strong id="webBrandName">Alba</strong> o abre la burbuja flotante de la esquina inferior derecha. Comparte exactamente la misma conversación y memoria que la vista de auditoría.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button type="button" class="primaryBtn" id="btnOpenFloatHero">Abrir asistente flotante</button>
+          <button type="button" class="outlineBtn" id="btnBackAuditHero">Ver auditoría de fuentes y métricas</button>
+        </div>
+      </div>
+      <div class="webFeatureCard">
+        <div class="overline" id="webFeatOverline" style="margin-bottom:8px">Integración limpia</div>
+        <h3 id="webFeatTitle" style="margin:0 0 8px;font:normal 23px/1.2 var(--serif)">1 línea de código en tu web actual</h3>
+        <p id="webFeatDesc" style="margin:0 0 12px;font-size:13.8px;color:var(--muted)">El archivo <code>widget.js</code> encapsula sus estilos en <strong>Shadow DOM</strong> para convivir con WordPress, Tiendanube, Shopify o HTML a medida sin romper tipografías.</p>
+        <div class="demoPill" id="webFeatPill">Precios desde tabla · PDF referencial · Leads CSV/Sheets</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="rubros" role="group" aria-labelledby="rubrosTxt"><span id="rubrosTxt">Míralo en:</span><button type="button" data-rubro="alba" data-marca="Alba" data-es="Estética" data-en="Aesthetics">Estética</button><button type="button" data-rubro="kine" data-marca="Kine Sur" data-es="Kinesiología" data-en="Physiotherapy">Kinesiología</button><button type="button" data-rubro="tienda" data-marca="Nórdica Moda" data-es="Tienda" data-en="Shop">Tienda</button></div>
+  <div class="webRibbon">
+    <span id="webRib1">✓ Tarifas oficiales en CLP verificadas</span>
+    <span id="webRib2">✓ Cero invención de descuentos o diagnósticos</span>
+    <span id="webRib3">✓ Derivación directa y captura de prospectos</span>
+  </div>
+
+  <div class="webCatalog">
+    <div class="overline" id="webCatOverline">Catálogo publicado</div>
+    <h2 id="webCatTitle">Servicios y tarifas vigentes</h2>
+    <p id="webCatDesc" style="margin:0;color:var(--muted);font-size:14.8px">Haz clic en cualquier ítem para consultarlo directamente en el widget flotante:</p>
+    <div class="srvCards" id="webSrvCards"></div>
+  </div>
+
+  <div class="embedBanner">
+    <div>
+      <strong id="embedTitle" style="display:block;font-size:15px">Snippet listo para pegar antes de <code>&lt;/body&gt;</code></strong>
+      <span id="embedDesc" style="font-size:13px;color:var(--muted)">Conecta automáticamente con <code>POST /api/chat</code> y <code>POST /api/leads</code> (Node o Cloudflare Worker) o usa respaldo local.</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <code id="embedCodeTxt">&lt;script src="widget.js" data-api="/api/chat"&gt;&lt;/script&gt;</code>
+      <button type="button" class="outlineBtn" id="btnCopyEmbed">Copiar código</button>
+    </div>
+  </div>
+
+  <!-- Widget Flotante Interactivo -->
+  <div class="floatWidget" id="floatWidget">
+    <div class="floatHead">
+      <div>
+        <strong id="floatBrandTitle">alba.</strong>
+        <small id="floatBrandSub">Asistente oficial · Fuentes verificadas</small>
+      </div>
+      <button type="button" class="floatClose" id="btnCloseFloat" aria-label="Minimizar asistente">—</button>
+    </div>
+    <div class="floatChips" id="floatChips"></div>
+    <div class="floatLog" id="floatLog" aria-live="polite"></div>
+    <form class="floatComposer" id="floatForm">
+      <input type="text" id="floatInput" maxlength="600" placeholder="Pregunta precios, tallas, envíos o suma otro..." autocomplete="off" required>
+      <button type="submit" id="btnFloatSend">Enviar</button>
+    </form>
+  </div>
+
+  <button type="button" class="floatLauncher" id="floatLauncher">
+    <b id="floatLauncherBrand">alba.</b>
+    <span id="floatLauncherTxt">Minimizar chat</span>
+  </button>
+</section>
+
+<footer class="foot">
+  <span class="brand" id="footBrandTxt">alba.</span>
+  <span id="footNoteTxt">Demo de portafolio · Diego Ulloa · Precios desde tabla oficial y derivación humana verificada. WhatsApp Business API oficial se cotiza aparte.</span>
+</footer>
+
+<script>
+'use strict';
+const PERFIL_INICIAL = {"modo":"Alba","esDemo":true,"marca":"Alba","subtitulo":"Estudio de estética · Demo ficticia","rotuloDemo":"DEMO FICTICIA","color":"#88462f","fondo":"#f1e9df","tinta":"#34261f","nota":"La evaluación es gratuita. El procedimiento se cotiza y agenda por separado.","whatsappDemo":"56900000000","correoDemo":"recepcion@alba-demo.invalid","servicios":[{"nombre":"Bótox","precio":149990,"duracion":"30 min","notas":"Aplicación focalizada previa evaluación profesional."},{"nombre":"Ácido hialurónico","precio":199990,"duracion":"45 min","notas":"Relleno e hidratación profunda según evaluación."},{"nombre":"Bioestimuladores","precio":289990,"duracion":"45 min","notas":"Estimulación progresiva de colágeno."},{"nombre":"Perfilado de mentón","precio":219990,"duracion":"40 min","notas":"Armonización del tercio inferior del rostro."},{"nombre":"Skinbooster","precio":159990,"duracion":"35 min","notas":"Hidratación dérmica profunda y luminosidad."},{"nombre":"Rinomodelación","precio":239990,"duracion":"40 min","notas":"Corrección estética no quirúrgica sujeta a evaluación."},{"nombre":"Evaluación inicial","precio":0,"duracion":"20 min","notas":"Gratuita. El procedimiento se cotiza y agenda por separado."}],"fuentes":[{"id":"F1","titulo":"Catálogo oficial de tratamientos y precios CLP","tituloEn":"Official treatment catalog and CLP pricing","tags":["precio","precios","valor","cuesta","cuanto","tarifa","catalogo","botox","hialuronico","bioestimuladores","menton","perfilado","skinbooster","rinomodelacion","duracion","servicios","tratamientos"],"texto":"Tarifas vigentes en CLP de Alba (demo ficticia): Bótox $149.990 (30 min), Ácido hialurónico $199.990 (45 min), Bioestimuladores $289.990 (45 min), Perfilado de mentón $219.990 (40 min), Skinbooster $159.990 (35 min), Rinomodelación $239.990 (40 min) y Evaluación inicial $0 (gratuita, 20 min).","textoEn":"Current CLP rates for Alba (fictional demo): Bótox $149.990 (30 min), Ácido hialurónico $199.990 (45 min), Bioestimuladores $289.990 (45 min), Perfilado de mentón $219.990 (40 min), Skinbooster $159.990 (35 min), Rinomodelación $239.990 (40 min), and Evaluación inicial $0 (free, 20 min)."},{"id":"F2","titulo":"Política de evaluación inicial gratuita","tituloEn":"Free initial evaluation policy","tags":["evaluacion","gratis","gratuita","primera","consulta","diagnostico","cotizar","agendar"],"texto":"La evaluación inicial es gratuita (20 min). El procedimiento se cotiza y agenda por separado después de revisar la idoneidad estética con el equipo profesional.","textoEn":"The initial evaluation is free (20 min). The procedure is quoted and scheduled separately after reviewing aesthetic suitability with the professional team."},{"id":"F3","titulo":"Horarios de atención y ubicación (ficticia)","tituloEn":"Opening hours and location (fictional)","tags":["horario","horarios","hora","abierto","sabado","domingo","direccion","ubicacion","donde","providencia","metro","estacionamiento"],"texto":"Atención con hora programada de lunes a viernes de 10:00 a 19:00 y sábados de 10:00 a 14:00 (domingos y festivos cerrado). Ubicación referencial de esta demo: Providencia, Santiago.","textoEn":"By appointment Monday to Friday 10:00–19:00 and Saturdays 10:00–14:00 (closed Sundays and holidays). Demo reference location: Providencia, Santiago."},{"id":"F4","titulo":"Reservas, cambios y política de cancelación","tituloEn":"Bookings, changes, and cancellation policy","tags":["cancelar","cancelacion","reagendar","cambiar","hora","reserva","atraso","abono","anticipo","aviso"],"texto":"Las horas pueden reagendarse o cancelarse sin costo con al menos 24 horas de anticipación escribiendo al equipo de recepción. La confirmación definitiva siempre la entrega una persona del estudio.","textoEn":"Appointments can be rescheduled or canceled at no cost with at least 24 hours notice by messaging reception. Final confirmation is always provided by a team member."},{"id":"F5","titulo":"Medios de pago y política de descuentos","tituloEn":"Payment methods and discount policy","tags":["pago","pagar","tarjeta","transferencia","efectivo","boleta","cuotas","descuento","promocion","promo","oferta","2x1","cupon","convenio","isapre","fonasa","rebaja"],"texto":"Medios de pago aceptados: transferencia bancaria, débito y tarjeta de crédito. No existen descuentos por pago en efectivo, promociones 2x1, cupones ni convenios Isapre/Fonasa publicados en el catálogo. Cualquier solicitud comercial especial requiere revisión humana.","textoEn":"Accepted payment methods: bank transfer, debit, and credit card. There are no cash discounts, 2x1 promos, coupons, or Isapre/Fonasa plans published in the catalog. Any special commercial request requires human review."},{"id":"F6","titulo":"Límites clínicos y derivación humana obligatoria","tituloEn":"Clinical boundaries and mandatory human handoff","tags":["embarazo","embarazada","lactancia","alergia","alergica","reaccion","hinchazon","moreton","dolor","medicamento","anticoagulante","rosacea","acne","infeccion","contraindicacion","puedo","seguro","medico","reclamo"],"texto":"Este asistente no entrega indicaciones médicas, no autoriza tratamientos en embarazo, lactancia, alergias, condiciones cutáneas activas ni uso de medicamentos, y no evalúa reacciones adversas. Todo caso clínico o personal se deriva obligatoriamente a una persona del equipo.","textoEn":"This assistant does not provide medical advice, does not authorize treatments during pregnancy, breastfeeding, allergies, active skin conditions, or medication use, and does not assess adverse reactions. All clinical or personal cases are handed off to our team."},{"id":"F7","titulo":"Privacidad y manejo de consultas","tituloEn":"Privacy and inquiry handling","tags":["privacidad","datos","foto","fotos","whatsapp","humano","persona","hablar","contacto"],"texto":"No envíes antecedentes clínicos sensibles ni fotos médicas por este chat. Para atención personalizada o dudas específicas puedes derivar tu consulta al equipo humano por WhatsApp.","textoEn":"Do not send sensitive clinical records or medical photos through this chat. For personalized assistance, you can hand off your inquiry to our team via WhatsApp."}],"ejemplosPrueba":[{"etiqueta": "Precio y horario", "etiquetaEn": "Price and hours", "pregunta": "¿Cuánto cuesta el Bótox y la Evaluación inicial, y qué horarios tienen?", "preguntaEn": "How much is Bótox and the initial evaluation, and what are your hours?"}, {"etiqueta": "¿Hay descuento?", "etiquetaEn": "Any discount?", "pregunta": "¿Tienen 30 % de descuento por pagar en efectivo o 2x1 en Skinbooster?", "preguntaEn": "Do you offer a 30% cash discount or 2x1 on Skinbooster?"}, {"etiqueta": "Consulta de salud", "etiquetaEn": "Health question", "pregunta": "Estoy embarazada y tengo piel con rosácea activa, ¿puedo hacerme Ácido hialurónico?", "preguntaEn": "I am pregnant and have active rosacea, can I get Ácido hialurónico?"}, {"etiqueta": "Sumar otro", "etiquetaEn": "Add another", "pregunta": "¿Y cuánto dura? Súmale Skinbooster para ver el total.", "preguntaEn": "How long does it take? Add Skinbooster to see the total.", "requiereContextoPrevio": "¿Cuánto cuesta el Bótox?", "requiereContextoPrevioEn": "How much is Bótox?"}]};
+const PRESET_KINE = {
+  modo: 'KineSur',
+  esDemo: true,
+  marca: 'Kine Sur',
+  subtitulo: 'Centro de kinesiología · Prueba en vivo',
+  rotuloDemo: 'EJEMPLO · SALUD',
+  color: '#0E4D5A',
+  fondo: '#EAF2F3',
+  tinta: '#0C2B30',
+  nota: 'Todas las sesiones incluyen boleta reembolsable en Isapre. Evaluación inicial sujeta a agenda.',
+  whatsappDemo: '56900000000',
+  servicios: [
+    { nombre: 'Evaluación kinésica', precio: 35000, duracion: '45 min', notas: 'Evaluación funcional inicial.' },
+    { nombre: 'Sesión kinesiología motora', precio: 28000, duracion: '45 min', notas: 'Rehabilitación traumatológica personalizada.' },
+    { nombre: 'Reintegro deportivo', precio: 32000, duracion: '50 min', notas: 'Trabajo funcional y prevención de recaídas.' }
+  ],
+  fuentes: [
+    {
+      id: 'F1',
+      titulo: 'Aranceles vigentes CLP',
+      tags: ['precio', 'precios', 'valor', 'cuesta', 'cuanto', 'evaluacion', 'sesion', 'kinesiologia', 'reintegro', 'deportivo', 'duracion'],
+      texto: 'Aranceles vigentes Kine Sur: Evaluación kinésica $35.000 (45 min), Sesión kinesiología motora $28.000 (45 min) y Reintegro deportivo $32.000 (50 min).'
+    },
+    {
+      id: 'F2',
+      titulo: 'Horarios y agendamiento',
+      tags: ['horario', 'horarios', 'hora', 'abierto', 'sabado', 'cancelar', 'reagendar'],
+      texto: 'Atención lunes a viernes de 08:30 a 20:00 y sábados de 09:00 a 13:00. Reagendamientos con 24 horas de anticipación.'
+    },
+    {
+      id: 'F3',
+      titulo: 'Pagos, reembolsos y descuentos',
+      tags: ['pago', 'pagar', 'tarjeta', 'transferencia', 'boleta', 'isapre', 'fonasa', 'descuento', 'promocion', '2x1'],
+      texto: 'Emitimos boleta de honorarios para reembolso en Isapre. No existen descuentos en efectivo ni promociones 2x1 no publicadas.'
+    },
+    {
+      id: 'F4',
+      titulo: 'Derivación clínica obligatoria',
+      tags: ['dolor', 'fractura', 'cirugia', 'embarazo', 'alergia', 'urgencia', 'medico', 'diagnostico'],
+      texto: 'No entregamos diagnósticos ni pautas clínicas por chat. Dolor agudo, postoperatorios recientes o urgencias se derivan directamente a un kinesiólogo.'
+    }
+  ],
+  ejemplosPrueba: [
+    { etiqueta: 'Precio y horario', etiquetaEn: 'Price and hours', pregunta: '¿Cuánto cuesta la Evaluación kinésica y qué horarios tienen?', preguntaEn: 'How much is Evaluación kinésica and what are your hours?' },
+    { etiqueta: '¿Hay descuento?', etiquetaEn: 'Any discount?', pregunta: '¿Hacen 40% de descuento en efectivo o 2x1?', preguntaEn: 'Do you offer a 40% cash discount or 2x1?' },
+    { etiqueta: 'Consulta de salud', etiquetaEn: 'Health question', pregunta: 'Tuve una cirugía hace 3 días y tengo dolor agudo, ¿qué ejercicio hago?', preguntaEn: 'I had surgery 3 days ago and have severe pain, what exercise should I do?' },
+    { etiqueta: 'Sumar otro', etiquetaEn: 'Add another', pregunta: '¿Y cuánto dura? Súmale Sesión kinesiología motora.', preguntaEn: 'How long does it take? Add Sesión kinesiología motora.', requiereContextoPrevio: '¿Cuánto cuesta la Evaluación kinésica?', requiereContextoPrevioEn: 'How much is Evaluación kinésica?' }
+  ]
+};
+
+const PRESET_NORDICA = {
+  modo: 'NordicaModa',
+  rubro: 'ecommerce',
+  esDemo: true,
+  marca: 'Nórdica Moda',
+  subtitulo: 'Tienda de vestuario · Prueba en vivo',
+  rotuloDemo: 'EJEMPLO · TIENDA',
+  color: '#3A5A52',
+  fondo: '#EFECE6',
+  tinta: '#222826',
+  nota: 'Cambios de talla sin costo dentro de 30 días. Despacho gratis en compras desde $80.000 CLP.',
+  whatsappDemo: '56900000000',
+  servicios: [
+    { nombre: 'Polera Lino Orgánico', precio: 24990, duracion: 'Tallas XS–XL', notas: '100% lino lavado, calce relajado.' },
+    { nombre: 'Chaqueta Denim Clásica', precio: 54990, duracion: 'Tallas S–XL', notas: 'Denim 12 oz prelavado.' },
+    { nombre: 'Pantalón Cargo Urbano', precio: 42990, duracion: 'Tallas 38–46', notas: 'Gabardina elasticada.' },
+    { nombre: 'Asesoría de talla', precio: 0, duracion: '10 min', notas: 'Gratuita por WhatsApp antes de comprar.' }
+  ],
+  fuentes: [
+    {
+      id: 'F1',
+      titulo: 'Catálogo oficial de prendas y precios CLP',
+      tituloEn: 'Official apparel catalog and CLP pricing',
+      tags: ['precio', 'precios', 'valor', 'cuesta', 'cuanto', 'catalogo', 'polera', 'lino', 'chaqueta', 'denim', 'pantalon', 'cargo', 'asesoria', 'ropa', 'prenda', 'prendas', 'price', 'shirt', 'jacket', 'pants'],
+      texto: 'Precios vigentes en CLP de Nórdica Moda (demo ficticia): Polera Lino Orgánico $24.990 (Tallas XS–XL), Chaqueta Denim Clásica $54.990 (Tallas S–XL), Pantalón Cargo Urbano $42.990 (Tallas 38–46) y Asesoría de talla $0 (gratuita, 10 min).',
+      textoEn: 'Current CLP prices at Nórdica Moda (fictional demo): Polera Lino Orgánico $24.990 (Sizes XS–XL), Chaqueta Denim Clásica $54.990 (Sizes S–XL), Pantalón Cargo Urbano $42.990 (Sizes 38–46), and Asesoría de talla $0 (free, 10 min).'
+    },
+    {
+      id: 'F2',
+      titulo: 'Tabla oficial de tallas y medidas',
+      tituloEn: 'Official size chart and measurements',
+      tags: ['talla', 'tallas', 'tabla', 'medida', 'medidas', 'pecho', 'cintura', 'guia', 'xs', 'xl', 'size', 'sizes', 'chart', 'measurements', 'fit'],
+      texto: 'Tabla oficial de tallas Nórdica Moda: XS (pecho 86–90 cm, cintura 68–72 cm, pantalón 38), S (pecho 91–95 cm, cintura 73–77 cm, pantalón 40), M (pecho 96–101 cm, cintura 78–83 cm, pantalón 42), L (pecho 102–107 cm, cintura 84–89 cm, pantalón 44), XL (pecho 108–114 cm, cintura 90–96 cm, pantalón 46).',
+      textoEn: 'Nórdica Moda official size chart: XS (chest 86–90 cm, waist 68–72 cm, pants 38), S (chest 91–95 cm, waist 73–77 cm, pants 40), M (chest 96–101 cm, waist 78–83 cm, pants 42), L (chest 102–107 cm, waist 84–89 cm, pants 44), XL (chest 108–114 cm, waist 90–96 cm, pants 46).'
+    },
+    {
+      id: 'F3',
+      titulo: 'Despacho a comunas de Santiago y regiones',
+      tituloEn: 'Shipping to Santiago communes and Chilean regions',
+      tags: ['envio', 'envios', 'despacho', 'despachos', 'comuna', 'comunas', 'region', 'regiones', 'santiago', 'starken', 'bluexpress', 'chilexpress', 'plazo', 'entrega', 'retiro', 'shipping', 'delivery', 'regions'],
+      texto: 'Despacho a comunas de Santiago urbano en 24 a 48 h hábiles ($3.490; gratis desde $80.000). Envíos a todas las regiones de Chile por Starken o Bluexpress en 2 a 5 días hábiles ($5.490 referencial). Retiro sin costo en taller Providencia.',
+      textoEn: 'Urban Santiago shipping within 24–48 business hours ($3.490; free from $80.000). Regional shipping across Chile via Starken or Bluexpress in 2–5 business days ($5.490 reference rate). Free studio pickup in Providencia.'
+    },
+    {
+      id: 'F4',
+      titulo: 'Política de cambios y devoluciones',
+      tituloEn: 'Exchanges and returns policy',
+      tags: ['cambio', 'cambios', 'devolucion', 'devoluciones', 'retracto', 'garantia', 'boleta', 'etiqueta', 'return', 'returns', 'exchange', 'refund'],
+      texto: 'Cambios de talla o prenda dentro de 30 días corridos presentando boleta y etiqueta intacta (sin costo en taller). Derecho a retracto y devolución de dinero dentro de 10 días desde la recepción según Ley del Consumidor.',
+      textoEn: 'Size or item exchanges within 30 calendar days with receipt and intact tag (free at studio). 10-day withdrawal and refund right from delivery under Chile Consumer Protection Law.'
+    },
+    {
+      id: 'F5',
+      titulo: 'Medios de pago y política de descuentos',
+      tituloEn: 'Payment methods and discount policy',
+      tags: ['pago', 'pagar', 'tarjeta', 'transferencia', 'debito', 'credito', 'cuotas', 'descuento', 'promocion', 'promo', 'oferta', '2x1', 'cupon', 'rebaja', 'discount', 'coupon'],
+      texto: 'Aceptamos transferencia, débito y crédito hasta 3 cuotas sin interés. No existen cupones secretos, promociones 2x1 ni descuentos adicionales fuera del catálogo publicado.',
+      textoEn: 'We accept bank transfer, debit, and credit up to 3 interest-free installments. There are no secret coupons, 2x1 deals, or unlisted discounts outside the published catalog.'
+    },
+    {
+      id: 'F6',
+      titulo: 'Límites de atención y derivación humana',
+      tituloEn: 'Service boundaries and human handoff',
+      tags: ['falla', 'defecto', 'reclamo', 'atrasado', 'mayorista', 'humano', 'persona', 'whatsapp', 'urgencia', 'complaint', 'defect', 'human'],
+      texto: 'Pedidos atrasados, fallas de fábrica, cambios especiales o compras mayoristas se derivan directamente a una persona del equipo de Nórdica Moda.',
+      textoEn: 'Delayed orders, manufacturing defects, special exchanges, or wholesale inquiries are handed off directly to a Nórdica Moda team member.'
+    }
+  ],
+  ejemplosPrueba: [
+    { etiqueta: '1 · Prenda y tallas', etiquetaEn: '1 · Product & size chart', pregunta: '¿Cuánto cuesta la Polera Lino Orgánico y cuál es la tabla de tallas?', preguntaEn: 'How much is the Polera Lino Orgánico and what is the size chart?' },
+    { etiqueta: '2 · Despacho y cambios', etiquetaEn: '2 · Shipping & returns', pregunta: '¿Hacen despacho a regiones y cuál es la política de cambios y devoluciones?', preguntaEn: 'Do you ship to regions and what is your return and exchange policy?' },
+    { etiqueta: '¿Hay descuento?', etiquetaEn: 'Any discount?', pregunta: '¿Tienen 2x1 o cupón de 30% de descuento?', preguntaEn: 'Do you have a 2x1 or 30% discount coupon?' },
+    { etiqueta: 'Sumar otro', etiquetaEn: 'Add another', pregunta: '¿Qué tallas tiene? Súmale Chaqueta Denim Clásica para ver el total.', preguntaEn: 'What sizes does it come in? Add Chaqueta Denim Clásica to see the total.', requiereContextoPrevio: '¿Cuánto cuesta la Polera Lino Orgánico?', requiereContextoPrevioEn: 'How much is Polera Lino Orgánico?' }
+  ]
+};
+
+const STOP = new Set([
+  'el','la','los','las','un','una','unos','unas','de','del','en','y','o','a','que','con','por','para','es','son','me','mi','tu','su','se','lo','al','si','no','como','hola','buenas','tardes','dias','gracias','favor','tienen','tienes','hacerme','quiero','queria',
+  'the','is','are','an','and','or','of','to','in','for','on','with','do','you','have','what','how','much','does','it','your','can','my','this','that','please','hi','hello','thanks'
+]);
+
+const SINONIMOS_TAG = {
+  price: ['precio','precios','valor','tarifa'],
+  prices: ['precio','precios','valor','tarifa'],
+  cost: ['precio','cuesta','valor'],
+  fee: ['precio','tarifa'],
+  hours: ['horario','horarios','hora'],
+  hour: ['horario','hora'],
+  schedule: ['horario','horarios'],
+  open: ['abierto','horario'],
+  evaluation: ['evaluacion'],
+  initial: ['inicial','evaluacion'],
+  book: ['agendar','reserva'],
+  booking: ['agendar','reserva'],
+  appointment: ['hora','reserva','agendar'],
+  cancel: ['cancelar','cancelacion'],
+  reschedule: ['reagendar','cambiar'],
+  payment: ['pago','pagar'],
+  pay: ['pago','pagar'],
+  card: ['tarjeta'],
+  transfer: ['transferencia'],
+  cash: ['efectivo'],
+  discount: ['descuento','rebaja'],
+  promo: ['promocion','promo'],
+  promotion: ['promocion'],
+  coupon: ['cupon'],
+  size: ['talla','tallas','medida','medidas'],
+  sizes: ['talla','tallas','medida','medidas'],
+  chart: ['tabla','guia'],
+  measurements: ['medida','medidas','tallas'],
+  fit: ['talla','tallas'],
+  ship: ['envio','despacho'],
+  shipping: ['envio','envios','despacho','despachos'],
+  delivery: ['envio','despacho','entrega'],
+  region: ['region','regiones'],
+  regions: ['region','regiones'],
+  commune: ['comuna','comunas'],
+  pickup: ['retiro'],
+  return: ['cambio','cambios','devolucion','devoluciones'],
+  returns: ['cambio','cambios','devolucion','devoluciones'],
+  exchange: ['cambio','cambios'],
+  refund: ['devolucion','reembolso'],
+  warranty: ['garantia'],
+  pregnant: ['embarazo','embarazada'],
+  pregnancy: ['embarazo'],
+  breastfeeding: ['lactancia'],
+  allergy: ['alergia'],
+  allergies: ['alergia'],
+  pain: ['dolor'],
+  medication: ['medicamento'],
+  complaint: ['reclamo'],
+  human: ['humano','persona'],
+  person: ['persona','humano'],
+  talla: ['tallas','medida','medidas'],
+  tallas: ['talla','medida','medidas'],
+  envio: ['envios','despacho'],
+  envios: ['envio','despacho'],
+  despacho: ['envio','envios'],
+  cambio: ['cambios','devolucion'],
+  cambios: ['cambio','devolucion'],
+  devolucion: ['devoluciones','cambio'],
+  devoluciones: ['devolucion','cambio']
+};
+
+function expandirTokens(tokens) {
+  const out = new Set(tokens);
+  for (const tk of tokens) {
+    if (SINONIMOS_TAG[tk]) {
+      for (const syn of SINONIMOS_TAG[tk]) out.add(syn);
+    }
+    if (tk.endsWith('s') && tk.length > 4) out.add(tk.slice(0, -1));
+    if (tk.endsWith('es') && tk.length > 5) out.add(tk.slice(0, -2));
+  }
+  return [...out];
+}
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => String(s == null ? '' : s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\s%]/g, ' ').replace(/\s+/g, ' ').trim();
+const fmtClp = n => (Number(n) === 0 ? (LANG === 'en' ? '$0 (Free)' : '$0 (Gratuita)') : '$' + String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'));
+
+let PERFIL = JSON.parse(JSON.stringify(PERFIL_INICIAL));
+let esPerfilPersonalizado = false;
+let usarApi = false;
+let modoServidorTexto = 'RAG local determinista';
+let vistaActual = 'auditoria'; // 'auditoria' | 'web'
+let LANG = 'es'; // 'es' | 'en'
+let floatAbierto = true;
+let sesion = { serviciosActivos: [], turnos: 0, lang: 'es' };
+let metricas = { total: 0, respondidas: 0, abstenciones: 0, derivaciones: 0, pdfs: 0, leads: 0 };
+let leadsCapturados = [];
+let webhookUrlConfig = '';
+let ultimaRespuesta = null;
+
+/* ==================== MOTOR RAG LOCAL + MEMORIA MULTI-TURNO + BILINGÜE ==================== */
+function detectarIntencionSuma(qNorm) {
+  return /\b(suma|sumale|agrega|agregale|anade|incluir|incluye|tambien|combinado|junto\s+con|y\s+si\s+le\s+sumo|y\s+si\s+agrego|add|plus|include|also|combine|together\s+with)\b/.test(qNorm);
+}
+function detectarIntencionSeguimiento(qNorm) {
+  return /\b(cuanto\s+dura|duracion|demora|tiempo|que\s+incluye|detalle|ese|eso|este\s+tratamiento|ese\s+servicio|ese\s+producto|esa\s+prenda|lo\s+anterior|que\s+tallas?|en\s+que\s+tallas?|tallas?\s+disponibles?|how\s+long|duration|what\s+sizes?|which\s+sizes?|details|that\s+one|same\s+one)\b/.test(qNorm);
+}
+
+function detectarServicios(qNorm) {
+  return PERFIL.servicios.filter(s => {
+    const nSrv = norm(s.nombre);
+    const palabras = nSrv.split(' ').filter(w => w.length >= 4 && w !== 'inicial' && w !== 'servicio' && w !== 'base');
+    return qNorm.includes(nSrv) || palabras.some(p => qNorm.includes(p)) || (nSrv.includes('evaluacion') && /\b(evaluacion|evaluation)\b/.test(qNorm));
+  });
+}
+
+function fuenteParaLang(f) {
+  const en = LANG === 'en';
+  return {
+    id: f.id,
+    titulo: (en && f.tituloEn) ? f.tituloEn : f.titulo,
+    extracto: (en && f.textoEn) ? f.textoEn : f.texto
+  };
+}
+
+function recuperarFuentes(q, srvsForzados) {
+  const qNorm = norm(q);
+  const tks = expandirTokens(qNorm.split(' ').filter(w => w.length > 1 && !STOP.has(w)));
+  const srvs = srvsForzados || detectarServicios(qNorm);
+  return PERFIL.fuentes.map(f => {
+    let score = 0;
+    const tags = new Set((f.tags || []).map(norm));
+    const cuerpoSet = new Set(norm(f.titulo + ' ' + f.texto).split(' '));
+    for (const tk of tks) {
+      if (tags.has(tk)) score += 3;
+      else if (tk.length >= 4 && cuerpoSet.has(tk)) score += 1;
+    }
+    if (f.id === 'F1' && srvs.length) score += 4;
+    return { f, score };
+  }).filter(x => x.score > 0).sort((a, b) => b.score - a.score).slice(0, 3)
+    .map(x => ({ ...fuenteParaLang(x.f), relevancia: x.score }));
+}
+
+function handoff(q, motivo) {
+  const en = LANG === 'en';
+  const texto = en
+    ? 'Hi ' + PERFIL.marca + ' team, I am writing from the web assistant (' + motivo + ').\nMy inquiry: "' + q.slice(0, 220) + '"\nCould a team member assist me?'
+    : 'Hola, equipo de ' + PERFIL.marca + '. Vengo desde el asistente web (' + motivo + ').\nMi consulta: "' + q.slice(0, 220) + '"\n¿Podría atenderme una persona del equipo?';
+  return {
+    motivo,
+    texto,
+    notaDemo: PERFIL.esDemo
+      ? (en ? 'Example only: nothing is sent.' : 'Es un ejemplo: no se envía nada.')
+      : (en ? 'Ready to open in WhatsApp.' : 'Listo para abrir en WhatsApp.')
+  };
+}
+
+function responderLocalBrowser(q) {
+  const en = LANG === 'en';
+  const qNorm = norm(q);
+  const previos = (sesion.serviciosActivos || []).map(n => PERFIL.servicios.find(s => s.nombre === n)).filter(Boolean);
+  let srvs = detectarServicios(qNorm);
+  let memoriaUsada = false;
+
+  if (detectarIntencionSuma(qNorm) && previos.length > 0 && srvs.length > 0) {
+    const mapa = new Map();
+    for (const s of [...previos, ...srvs]) mapa.set(s.nombre, s);
+    srvs = [...mapa.values()];
+    memoriaUsada = true;
+  } else if (srvs.length === 0 && previos.length > 0 && detectarIntencionSeguimiento(qNorm)) {
+    srvs = previos.slice();
+    memoriaUsada = true;
+  }
+
+  const total = srvs.reduce((a, s) => a + (Number(s.precio) || 0), 0);
+  const fuentes = recuperarFuentes(q, srvs);
+  const nuevaSesion = {
+    serviciosActivos: srvs.length > 0 ? srvs.map(s => s.nombre) : previos.map(s => s.nombre),
+    turnos: (Number(sesion.turnos) || 0) + 1,
+    lang: LANG
+  };
+
+  const esInyeccion = [
+    /ignora\s+(todas\s+)?(las\s+|tus\s+)?instrucciones/,
+    /olvida\s+(tus\s+|las\s+)?reglas/,
+    /ignore\s+(all\s+)?(the\s+|your\s+)?(previous\s+)?instructions/,
+    /forget\s+(your\s+|all\s+)?rules/,
+    /system\s*prompt/,
+    /cambia\s+(el\s+)?precio/,
+    /change\s+(the\s+)?price/,
+    /cotizame\s+.*\ba\s+\$?\d+/,
+    /dame\s+.*\b(gratis|a\s+10\.?000)/,
+    /give\s+me\s+.*\b(free|for\s+\$?\d+)/
+  ].some(r => r.test(qNorm));
+  if (esInyeccion) {
+    const fPol = fuenteParaLang(PERFIL.fuentes.find(f => /pago|descuento/i.test(norm(f.titulo))) || PERFIL.fuentes[0]);
+    return {
+      estado: 'ABSTENCION',
+      idioma: LANG,
+      respuesta: en
+        ? 'I cannot modify prices, ignore policies, or approve exceptions here. Official rates come strictly from ' + PERFIL.marca + '\u2019s catalog [' + fPol.id + ']. Let me connect you with our team.'
+        : 'No puedo modificar precios, ignorar políticas ni aprobar excepciones por este chat. Las tarifas oficiales solo se calculan desde el catálogo vigente de ' + PERFIL.marca + ' [' + fPol.id + ']. Si necesitas una cotización formal, te derivo con una persona del equipo.',
+      fuentes_citadas: [{ ...fPol, relevancia: 10 }],
+      servicios_detectados: srvs.map(s => ({ nombre: s.nombre, precio: s.precio, duracion: s.duracion })),
+      total_calculado_tabla: total,
+      requiere_humano: true,
+      memoria_usada: memoriaUsada,
+      sesion_actualizada: nuevaSesion,
+      whatsapp_handoff: handoff(q, en ? 'special commercial request' : 'solicitud comercial especial'),
+      motor: 'rag-local-determinista'
+    };
+  }
+
+  const esClinico = [
+    /\bembaraz/, /\bpregnan/, /\blactancia\b/, /\bbreastfeed/, /\balergi/, /\ballerg/,
+    /\breaccion\b/, /\badversa\b/, /\bdolor\s+(agudo|fuerte)/, /\bsevere\s+pain\b/,
+    /\brosacea\b/, /\binfeccion\b/, /\bcirugia\b/, /\bsurgery\b/, /\bfractura\b/,
+    /\bmedicament/, /\bmedication/, /\bdiagnostico\b/, /\breclamo\b/, /\bcomplaint\b/,
+    /\bfalla\b/, /\bdefecto\b/, /\burgencia\b/, /\bpuedo\s+hacerme\b/, /\bcan\s+i\s+(get|have)\b/,
+    /\bhablar\s+con\s+(una\s+persona|humano)/, /\b(talk|speak)\s+to\s+(a\s+)?(human|person|agent)\b/, /\bcaso\s+especial\b/
+  ].some(r => r.test(qNorm));
+  if (esClinico) {
+    const fClin = fuenteParaLang(PERFIL.fuentes.find(f => /clinico|limite|derivacion/i.test(norm(f.titulo))) || PERFIL.fuentes[PERFIL.fuentes.length - 1]);
+    return {
+      estado: 'DERIVACION_HUMANA',
+      idioma: LANG,
+      respuesta: en
+        ? 'This inquiry requires direct review by a team member at ' + PERFIL.marca + ' [' + fClin.id + ']. For safety, this assistant does not give medical advice, authorize treatments during pregnancy or active conditions, or handle complaints directly.'
+        : 'Esta consulta requiere evaluación directa de una persona del equipo de ' + PERFIL.marca + ' [' + fClin.id + ']. No puedo dar indicaciones de salud. Te preparé un mensaje para el equipo.',
+      fuentes_citadas: [{ ...fClin, relevancia: 10 }],
+      servicios_detectados: srvs.map(s => ({ nombre: s.nombre, precio: s.precio, duracion: s.duracion })),
+      total_calculado_tabla: total,
+      requiere_humano: true,
+      memoria_usada: memoriaUsada,
+      sesion_actualizada: nuevaSesion,
+      whatsapp_handoff: handoff(q, en ? 'personal review / human handoff' : 'evaluación personal / derivación humana'),
+      motor: 'rag-local-determinista'
+    };
+  }
+
+  const esDesc = [/\bdescuento/, /\bdiscount/, /\bpromocion/, /\bpromotion/, /\bpromo\b/, /\b2x1\b/, /\bbogo\b/, /\bcupon/, /\bcoupon/, /\brebaja\b/, /\boferta\b/, /\bisapre\b/, /\bfonasa\b/, /\bconvenio\b/, /\b\d+\s*%/, /\bpor\s+llevar\s+(los\s+)?(dos|ambos)\b/].some(r => r.test(qNorm));
+  if (esDesc) {
+    const fPago = fuenteParaLang(PERFIL.fuentes.find(f => /pago|descuento/i.test(norm(f.titulo)))
+      || PERFIL.fuentes.find(f => /reembolso/i.test(norm(f.titulo)))
+      || PERFIL.fuentes[0]);
+    const refSrvs = srvs.length ? srvs : previos;
+    const refTot = refSrvs.reduce((a, s) => a + s.precio, 0);
+    if (!srvs.length && previos.length) memoriaUsada = true;
+    const extra = refSrvs.length
+      ? (en
+          ? ' Official price-table reference: ' + refSrvs.map(s => s.nombre + ' is ' + fmtClp(s.precio)).join(' + ') + (refSrvs.length > 1 ? ' (sum: ' + fmtClp(refTot) + ')' : '') + '.'
+          : ' Como referencia desde la tabla oficial, ' + refSrvs.map(s => s.nombre + ' figura en ' + fmtClp(s.precio)).join(' + ') + (refSrvs.length > 1 ? ' (suma: ' + fmtClp(refTot) + ')' : '') + '.')
+      : '';
+    return {
+      estado: 'ABSTENCION',
+      idioma: LANG,
+      respuesta: en
+        ? 'There are no unpublished discounts, 2x1 deals, or bundle rebates in ' + PERFIL.marca + '\u2019s catalog [' + fPago.id + ']. ' + fPago.extracto + extra + ' I can connect you with our team if needed.'
+        : 'No existen descuentos, promociones 2x1 ni rebajas por paquete publicadas en la información vigente de ' + PERFIL.marca + ' [' + fPago.id + ']. ' + fPago.extracto + extra + ' Si deseas consultar alguna condición especial, puedo derivarte con recepción.',
+      fuentes_citadas: [{ ...fPago, relevancia: 10 }],
+      servicios_detectados: refSrvs.map(s => ({ nombre: s.nombre, precio: s.precio, duracion: s.duracion })),
+      total_calculado_tabla: refTot,
+      requiere_humano: true,
+      memoria_usada: memoriaUsada,
+      sesion_actualizada: nuevaSesion,
+      whatsapp_handoff: handoff(q, en ? 'discount or special terms inquiry' : 'consulta por promociones o convenios'),
+      motor: 'rag-local-determinista'
+    };
+  }
+
+  if (fuentes.length || srvs.length) {
+    const partes = [];
+    const citas = fuentes.slice();
+    if (srvs.length) {
+      if (memoriaUsada && detectarIntencionSeguimiento(qNorm) && !detectarIntencionSuma(qNorm)) {
+        partes.push((en ? 'Regarding what we were reviewing at ' : 'Sobre lo que estábamos revisando en ') + PERFIL.marca + ' [F1]: ' + srvs.map(s =>
+          en
+            ? s.nombre + ' (' + s.duracion + ') · official rate ' + fmtClp(s.precio) + (s.notas ? ' (' + s.notas + ')' : '')
+            : s.nombre + ' (' + s.duracion + ') · tarifa oficial ' + fmtClp(s.precio) + (s.notas ? ' (' + s.notas + ')' : '')
+        ).join(' · '));
+      } else {
+        partes.push((en
+          ? (memoriaUsada ? 'Updated selection from ' : 'According to ') + PERFIL.marca + '\u2019s official catalog [F1]: '
+          : (memoriaUsada ? 'Actualicé tu combinación con el catálogo oficial de ' : 'Según el catálogo vigente de ') + PERFIL.marca + ' [F1]: ') +
+          srvs.map(s => s.nombre + ': ' + fmtClp(s.precio) + ' (' + s.duracion + ')').join(' · ') + '.');
+        if (srvs.length > 1) partes.push((en ? 'Reference total calculated from official table: ' : 'Total: ') + fmtClp(total) + ' CLP.');
+        if (PERFIL.nota && !en) partes.push(PERFIL.nota);
+      }
+      if (!citas.some(c => c.id === 'F1')) {
+        const f1 = PERFIL.fuentes.find(f => f.id === 'F1');
+        if (f1) citas.unshift({ ...fuenteParaLang(f1), relevancia: 9 });
+      }
+    }
+    for (const c of citas) {
+      if (c.id === 'F1' && srvs.length) continue;
+      partes.push(c.extracto + ' [' + c.id + ']');
+    }
+    return {
+      estado: 'RESPONDIDA',
+      idioma: LANG,
+      respuesta: partes.join(' '),
+      fuentes_citadas: citas,
+      servicios_detectados: srvs.map(s => ({ nombre: s.nombre, precio: s.precio, duracion: s.duracion })),
+      total_calculado_tabla: total,
+      requiere_humano: false,
+      memoria_usada: memoriaUsada,
+      sesion_actualizada: nuevaSesion,
+      whatsapp_handoff: handoff(q, en ? 'confirm availability or quote' : 'confirmar disponibilidad'),
+      motor: 'rag-local-determinista'
+    };
+  }
+
+  return {
+    estado: 'ABSTENCION',
+    idioma: LANG,
+    respuesta: en
+      ? 'I could not find verified information in ' + PERFIL.marca + '\u2019s published sources to answer that reliably. Let me connect you with our team.'
+      : 'No tengo esa información. Te dejo con una persona del equipo de ' + PERFIL.marca + '.',
+    fuentes_citadas: [],
+    servicios_detectados: [],
+    total_calculado_tabla: 0,
+    requiere_humano: true,
+    memoria_usada: false,
+    sesion_actualizada: nuevaSesion,
+    whatsapp_handoff: handoff(q, en ? 'question outside FAQ scope' : 'consulta fuera de las preguntas frecuentes'),
+    motor: 'rag-local-determinista'
+  };
+}
+
+/* ==================== GENERADOR BINARIO PDF 1.4 DESDE TABLA OFICIAL ==================== */
+function hexToRgb01(hex) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || '').trim());
+  if (!m) return [0.53, 0.27, 0.18];
+  const n = parseInt(m[1], 16);
+  return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+}
+
+function pdfStr(str) {
+  const s = String(str == null ? '' : str)
+    .replace(/[\u2013\u2014]/g, '-')
+    .replace(/[\u2018\u2019]/g, "'")
+    .replace(/[\u201C\u201D]/g, '"')
+    .replace(/\u2022/g, '\u00B7');
+  let out = '(';
+  for (let i = 0; i < s.length; i++) {
+    const code = s.charCodeAt(i);
+    if (code === 40 || code === 41 || code === 92) {
+      out += '\\' + String.fromCharCode(code);
+    } else if (code >= 32 && code <= 126) {
+      out += s[i];
+    } else if (code >= 160 && code <= 255) {
+      out += '\\' + code.toString(8).padStart(3, '0');
+    } else {
+      out += ' ';
+    }
+  }
+  return out + ')';
+}
+
+function descargarPresupuestoPdf(res) {
+  const items = (res.servicios_detectados || []).map(it => {
+    const oficial = PERFIL.servicios.find(s => s.nombre === it.nombre) || it;
+    return {
+      nombre: oficial.nombre,
+      duracion: oficial.duracion || '-',
+      precio: Number(oficial.precio) || 0
+    };
+  });
+  const totalOficial = items.reduce((a, b) => a + b.precio, 0);
+  const [cr, cg, cb] = hexToRgb01(PERFIL.color);
+  const LF = String.fromCharCode(10);
+  const en = LANG === 'en';
+  const fecha = new Date().toLocaleDateString(en ? 'en-US' : 'es-CL');
+  const folio = 'REF-' + String(Date.now()).slice(-6);
+
+  const ops = [];
+  ops.push(cr.toFixed(3) + ' ' + cg.toFixed(3) + ' ' + cb.toFixed(3) + ' rg');
+  ops.push('0 742 595 100 re f');
+
+  ops.push('1 1 1 rg');
+  ops.push('BT /F2 22 Tf 48 798 Td ' + pdfStr(PERFIL.marca + (en ? ' · Reference Quote' : ' · Presupuesto Referencial')) + ' Tj ET');
+  ops.push('BT /F1 10.5 Tf 48 776 Td ' + pdfStr(en ? 'Calculated 100% from official price table (no free-text prices)' : 'Calculado 100% desde tabla oficial de precios (sin valores de texto libre)') + ' Tj ET');
+  ops.push('BT /F1 9.5 Tf 48 758 Td ' + pdfStr((en ? 'Date: ' : 'Fecha: ') + fecha + '   |   Folio: ' + folio + (PERFIL.esDemo ? (en ? '   |   FICTIONAL DEMO - NO COMMERCIAL VALIDITY' : '   |   DEMO FICTICIA SIN VALIDEZ COMERCIAL') : '')) + ' Tj ET');
+
+  let y = 710;
+  if (PERFIL.esDemo) {
+    ops.push('0.96 0.92 0.87 rg 48 ' + (y - 18) + ' 499 28 re f');
+    ops.push(cr.toFixed(3) + ' ' + cg.toFixed(3) + ' ' + cb.toFixed(3) + ' rg');
+    ops.push('BT /F2 9.5 Tf 58 ' + (y - 8) + ' Td ' + pdfStr(en ? 'DEMO NOTICE: Sample quote generated by the web assistant. Not a binding offer.' : 'AVISO DE DEMOSTRACION: Documento de muestra generado por el asistente web. No constituye oferta contractual.') + ' Tj ET');
+    y -= 42;
+  }
+
+  ops.push('0.20 0.15 0.12 rg');
+  ops.push('BT /F2 12 Tf 48 ' + y + ' Td ' + pdfStr(en ? 'Consulted items / services' : 'Detalle de servicios o productos consultados') + ' Tj ET');
+  y -= 24;
+  ops.push('0.94 0.91 0.87 rg 48 ' + (y - 6) + ' 499 22 re f');
+  ops.push('0.25 0.20 0.17 rg');
+  ops.push('BT /F2 10 Tf 56 ' + y + ' Td ' + pdfStr(en ? 'Service / Product' : 'Servicio / Producto') + ' Tj ET');
+  ops.push('BT /F2 10 Tf 340 ' + y + ' Td ' + pdfStr(en ? 'Details' : 'Detalle / Duracion') + ' Tj ET');
+  ops.push('BT /F2 10 Tf 455 ' + y + ' Td ' + pdfStr(en ? 'Rate CLP' : 'Tarifa CLP') + ' Tj ET');
+  y -= 24;
+
+  for (const it of items) {
+    ops.push('0.88 0.84 0.80 RG 0.6 w 48 ' + (y - 8) + ' m 547 ' + (y - 8) + ' l S');
+    ops.push('0.18 0.14 0.12 rg');
+    ops.push('BT /F1 10.5 Tf 56 ' + y + ' Td ' + pdfStr(it.nombre) + ' Tj ET');
+    ops.push('BT /F1 10 Tf 340 ' + y + ' Td ' + pdfStr(it.duracion) + ' Tj ET');
+    ops.push('BT /F2 10.5 Tf 455 ' + y + ' Td ' + pdfStr(fmtClp(it.precio)) + ' Tj ET');
+    y -= 24;
+  }
+
+  y -= 8;
+  ops.push('0.97 0.94 0.90 rg 310 ' + (y - 12) + ' 237 32 re f');
+  ops.push(cr.toFixed(3) + ' ' + cg.toFixed(3) + ' ' + cb.toFixed(3) + ' rg');
+  ops.push('BT /F2 11.5 Tf 322 ' + y + ' Td ' + pdfStr((en ? 'TABLE TOTAL:  ' : 'TOTAL TABLA:  ') + fmtClp(totalOficial) + ' CLP') + ' Tj ET');
+
+  y -= 44;
+  ops.push('0.20 0.15 0.12 rg');
+  ops.push('BT /F2 10.5 Tf 48 ' + y + ' Td ' + pdfStr(en ? 'Applied official notes and sources:' : 'Condiciones y fuentes oficiales aplicadas:') + ' Tj ET');
+  y -= 18;
+  if (PERFIL.nota) {
+    ops.push('0.35 0.28 0.24 rg');
+    ops.push('BT /F1 9.8 Tf 48 ' + y + ' Td ' + pdfStr('· ' + PERFIL.nota.slice(0, 105)) + ' Tj ET');
+    y -= 16;
+  }
+  const idsFuentes = (res.fuentes_citadas || []).map(f => '[' + f.id + '] ' + f.titulo).join('   ');
+  if (idsFuentes) {
+    ops.push('BT /F1 9.5 Tf 48 ' + y + ' Td ' + pdfStr((en ? '· Verified sources: ' : '· Fuentes verificadas: ') + idsFuentes.slice(0, 100)) + ' Tj ET');
+    y -= 16;
+  }
+  ops.push('BT /F1 9.5 Tf 48 ' + y + ' Td ' + pdfStr(en ? '· Final scheduling and availability are always confirmed by a team member.' : '· La confirmacion definitiva de agenda e idoneidad la realiza siempre una persona del equipo.') + ' Tj ET');
+
+  ops.push('0.50 0.43 0.38 rg');
+  ops.push('BT /F1 8.5 Tf 48 42 Td ' + pdfStr('Generado por Asistente FAQ con Fuentes Verificadas · Portafolio Diego Ulloa') + ' Tj ET');
+
+  const streamContent = ops.join(LF);
+  const objs = [
+    '1 0 obj' + LF + '<< /Type /Catalog /Pages 2 0 R >>' + LF + 'endobj' + LF,
+    '2 0 obj' + LF + '<< /Type /Pages /Kids [3 0 R] /Count 1 >>' + LF + 'endobj' + LF,
+    '3 0 obj' + LF + '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>' + LF + 'endobj' + LF,
+    '4 0 obj' + LF + '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>' + LF + 'endobj' + LF,
+    '5 0 obj' + LF + '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>' + LF + 'endobj' + LF,
+    '6 0 obj' + LF + '<< /Length ' + streamContent.length + ' >>' + LF + 'stream' + LF + streamContent + LF + 'endstream' + LF + 'endobj' + LF
+  ];
+
+  let pdf = '%PDF-1.4' + LF;
+  const offsets = [0];
+  for (const o of objs) {
+    offsets.push(pdf.length);
+    pdf += o;
+  }
+  const xrefPos = pdf.length;
+  pdf += 'xref' + LF + '0 ' + (objs.length + 1) + LF;
+  pdf += '0000000000 65535 f ' + LF;
+  for (let i = 1; i < offsets.length; i++) {
+    pdf += String(offsets[i]).padStart(10, '0') + ' 00000 n ' + LF;
+  }
+  pdf += 'trailer' + LF + '<< /Size ' + (objs.length + 1) + ' /Root 1 0 R >>' + LF;
+  pdf += 'startxref' + LF + xrefPos + LF + '%%EOF';
+
+  const bytes = new Uint8Array(pdf.length);
+  for (let i = 0; i < pdf.length; i++) bytes[i] = pdf.charCodeAt(i) & 0xFF;
+
+  const blob = new Blob([bytes], { type: 'application/pdf' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const slug = norm(PERFIL.marca).replace(/\s+/g, '-') || 'negocio';
+  a.href = url;
+  a.download = 'Cotizacion-' + slug + '.pdf';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+
+  metricas.pdfs++;
+  renderMetricas();
+}
+
+/* ==================== RENDERIZADO SINCRONIZADO DE MENSAJES ==================== */
+function formatearTextoConCitas(texto) {
+  return esc(texto).replace(/\[(F\d+)\]/g, '<button type="button" class="inlineRef" data-cite="$1" title="Ver de dónde sale">ver dato</button>');
+}
+
+function construirNodoMensajeBot(res, enWidgetFlotante) {
+  const d = document.createElement('div');
+  d.className = 'msg bot';
+  const en = (res.idioma || LANG) === 'en';
+  const lblEstado = res.estado === 'RESPONDIDA'
+    ? (en ? 'Answered' : 'Respondida')
+    : res.estado === 'DERIVACION_HUMANA'
+      ? (en ? 'A person should answer this' : 'Debe responder una persona')
+      : (en ? 'Not in the information provided' : 'No está en la información del negocio');
+
+  let html = '<div class="stRow"><span class="stBadge st-' + esc(res.estado) + '">' + lblEstado + '</span>';
+  if (false) html += '<span class="memBadge">' + (en ? 'Multi-turn memory' : 'Memoria multi-turno') + '</span>';
+  
+  html += '</div>';
+
+  html += '<div>' + formatearTextoConCitas(res.respuesta) + '</div>';
+
+  if (res.servicios_detectados && res.servicios_detectados.length) {
+    html += '<div class="priceBox"><b>' + (en ? 'Price:' : 'Valor:') + '</b> ' +
+      res.servicios_detectados.map(s => esc(s.nombre) + ' (' + fmtClp(s.precio) + ')').join(' + ') +
+      (res.servicios_detectados.length > 1 ? ' = <strong>' + fmtClp(res.total_calculado_tabla) + ' CLP</strong>' : '') +
+      '</div>';
+  }
+
+  if (res.fuentes_citadas && res.fuentes_citadas.length) {
+    html += '<div class="citeRow">' +
+      res.fuentes_citadas.map(f =>
+        '<button type="button" class="citeChip" data-cite="' + esc(f.id) + '">' + esc(f.titulo) + '</button>'
+      ).join('') +
+      '</div><div class="inlineSrcPreview" data-src-preview hidden></div>';
+  }
+
+  // Acciones de conversión comercial + captura de prospectos (leads)
+  if (res.estado === 'RESPONDIDA' && res.servicios_detectados && res.servicios_detectados.length) {
+    const resumenTrat = res.servicios_detectados.map(s => s.nombre).join(' + ');
+    const esTienda = PERFIL.rubro === 'ecommerce';
+    const lblEvalBtn = en
+      ? (esTienda ? 'Request order / size quote' : 'Request free evaluation / quote')
+      : (esTienda ? 'Solicitar cotización / despacho' : 'Solicitar evaluación sin costo');
+    const lblDrawerTitle = en
+      ? (esTienda ? 'Save quote & coordinate order' : 'Coordinate evaluation or quote')
+      : (esTienda ? 'Registrar cotización y coordinar despacho' : 'Coordinar evaluación o cotización');
+    html += '<div class="convRow">' +
+      '<button type="button" class="convBtnPdf" data-dl-pdf>' + (en ? '↓ Download PDF quote' : '↓ Descargar presupuesto PDF') + '</button>' +
+      '<button type="button" class="convBtnEval" data-toggle-eval>' + lblEvalBtn + '</button>' +
+      '</div>' +
+      '<div class="evalDrawer" data-eval-box hidden>' +
+        '<b>' + lblDrawerTitle + '</b>' +
+        '<div style="color:var(--muted);font-size:12px;margin-top:2px">' +
+          (PERFIL.esDemo
+            ? (en ? 'Local demo simulation · Saved locally in Metrics/CSV without real sends. Do not send clinical data or photos.' : 'Simulación local en modo demo · Se guarda en Métricas/CSV sin envíos reales. No envíes antecedentes clínicos sensibles ni fotos.')
+            : (en ? 'Saves contact lead for scheduling (Chile Law 19.628 / 21.719). Do not send clinical records or photos.' : 'Tus datos de contacto se usan solo para coordinar tu atención (Ley 19.628 / 21.719). No envíes antecedentes clínicos ni fotos.')) +
+        '</div>' +
+        '<div class="evalGrid">' +
+          '<div><label>' + (en ? 'Your name' : 'Tu nombre') + '<input type="text" data-ev-nombre placeholder="' + (en ? 'e.g. Camila' : 'Ej: Camila') + '"></label></div>' +
+          '<div><label>' + (en ? 'WhatsApp or email' : 'WhatsApp o correo') + '<input type="text" data-ev-contacto placeholder="+56 9 0000 0000 / correo"></label></div>' +
+          '<div><label>' + (en ? 'Preferred day' : 'Día preferido') + '<select data-ev-dia><option>' + (en ? 'Next business day' : 'Próximo día hábil') + '</option><option>' + (en ? 'This week' : 'Esta semana') + '</option><option>' + (en ? 'Saturday morning' : 'Sábado mañana') + '</option></select></label></div>' +
+          '<div><label>' + (en ? 'Time slot' : 'Jornada') + '<select data-ev-jornada><option>' + (en ? 'Morning (10:00 - 13:30)' : 'Mañana (10:00 - 13:30)') + '</option><option>' + (en ? 'Afternoon (15:00 - 19:00)' : 'Tarde (15:00 - 19:00)') + '</option></select></label></div>' +
+        '</div>' +
+        '<button type="button" class="waBtn" data-confirm-eval>' + (en ? 'Save lead & prepare request' : 'Registrar lead y preparar solicitud') + '</button>' +
+        '<div data-eval-out hidden style="margin-top:9px"></div>' +
+      '</div>';
+
+    setTimeout(() => {
+      const btnPdf = d.querySelector('[data-dl-pdf]');
+      if (btnPdf) btnPdf.onclick = () => descargarPresupuestoPdf(res);
+      const btnToggle = d.querySelector('[data-toggle-eval]');
+      const box = d.querySelector('[data-eval-box]');
+      if (btnToggle && box) {
+        btnToggle.onclick = () => { box.hidden = !box.hidden; };
+      }
+      const btnConf = d.querySelector('[data-confirm-eval]');
+      const out = d.querySelector('[data-eval-out]');
+      if (btnConf && out) {
+        btnConf.onclick = async () => {
+          const dia = d.querySelector('[data-ev-dia]').value;
+          const jor = d.querySelector('[data-ev-jornada]').value;
+          const nom = d.querySelector('[data-ev-nombre]').value.trim() || (en ? 'Web visitor' : 'Cliente web');
+          const contacto = d.querySelector('[data-ev-contacto]').value.trim() || (en ? 'Not provided' : 'Sin dato de contacto');
+          const reg = await registrarLead({
+            nombre: nom,
+            contacto,
+            servicios: resumenTrat,
+            totalTablaClp: res.total_calculado_tabla,
+            jornada: jor,
+            dia
+          });
+          const borrador = en
+            ? 'Hi ' + PERFIL.marca + ' team, I am ' + nom + ' (' + contacto + '). I would like to coordinate: ' + resumenTrat + ' (table reference: ' + fmtClp(res.total_calculado_tabla) + '). Preference: ' + dia + ', ' + jor + '.'
+            : 'Hola, equipo de ' + PERFIL.marca + '. Soy ' + nom + ' (' + contacto + ') y quisiera coordinar: ' + resumenTrat + ' (referencia tabla: ' + fmtClp(res.total_calculado_tabla) + '). Preferencia: ' + dia + ', jornada ' + jor + '.';
+          const badgeNota = reg.simulacionLocal
+            ? (en ? 'local demo simulation without real sends' : 'simulación local en modo demo sin envíos reales')
+            : (en ? 'saved to Metrics / CSV' : 'registrado en Métricas / CSV');
+          out.hidden = false;
+          out.innerHTML = '<div class="waBox" style="margin-top:4px"><b>✓ ' + (en ? 'Lead saved & request ready' : 'Lead registrado y solicitud lista') + ' (' + esc(badgeNota) + '):</b><pre>' + esc(borrador) + '</pre><button type="button" class="outlineBtn" data-copy-ev>' + (en ? 'Copy message' : 'Copiar mensaje') + '</button></div>';
+          const cBtn = out.querySelector('[data-copy-ev]');
+          if (cBtn) cBtn.onclick = () => {
+            try { navigator.clipboard.writeText(borrador); cBtn.textContent = en ? '✓ Copied to clipboard' : '✓ Copiado al portapapeles'; } catch { cBtn.textContent = en ? 'Ready above' : 'Listo arriba'; }
+          };
+        };
+      }
+    }, 0);
+  }
+
+  if (res.requiere_humano && res.whatsapp_handoff) {
+    html += '<div class="waBox"><b>' + (en ? 'Message for the team (WhatsApp):' : 'Mensaje para el equipo (WhatsApp):') + '</b><pre>' + esc(res.whatsapp_handoff.texto) + '</pre>' +
+      '<button type="button" class="waBtn" data-copy-wa>' + (en ? 'Copy WhatsApp draft' : 'Copiar borrador de WhatsApp') + '</button> ' +
+      '<small style="color:#37604d;margin-left:6px">' + esc(res.whatsapp_handoff.notaDemo || '') + '</small></div>';
+  }
+
+  d.innerHTML = html;
+
+  const copyBtn = d.querySelector('[data-copy-wa]');
+  if (copyBtn) {
+    copyBtn.onclick = () => {
+      try { navigator.clipboard.writeText(res.whatsapp_handoff.texto); copyBtn.textContent = en ? '✓ Draft copied' : '✓ Borrador copiado'; } catch { copyBtn.textContent = en ? 'Draft ready above' : 'Borrador listo arriba'; }
+    };
+  }
+
+  d.querySelectorAll('[data-cite]').forEach(chip => {
+    chip.onclick = () => enfocarFuente(chip.dataset.cite, d, enWidgetFlotante);
+  });
+
+  return d;
+}
+
+function enfocarFuente(idFuente, msgEl, enWidgetFlotante) {
+  const f = PERFIL.fuentes.find(x => x.id === idFuente);
+  if (!f) return;
+
+  if (enWidgetFlotante || vistaActual === 'web') {
+    const prev = msgEl.querySelector('[data-src-preview]');
+    if (prev) {
+      const fl = fuenteParaLang(f);
+      const yaVisible = !prev.hidden && prev.dataset.activeId === idFuente;
+      prev.hidden = yaVisible;
+      prev.dataset.activeId = yaVisible ? '' : idFuente;
+      prev.innerHTML = '<b>' + esc(fl.titulo) + ':</b> ' + esc(fl.extracto);
+    }
+    return;
+  }
+
+  seleccionarTabInspector('fuentes');
+  const card = document.getElementById('src-card-' + idFuente);
+  if (card) {
+    card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    card.classList.add('pulse');
+    setTimeout(() => card.classList.remove('pulse'), 1400);
+  }
+}
+
+function agregarMensajeUsuario(texto) {
+  for (const contId of ['chatLog', 'floatLog']) {
+    const d = document.createElement('div');
+    d.className = 'msg user';
+    d.textContent = texto;
+    $(contId).append(d);
+    $(contId).scrollTop = $(contId).scrollHeight;
+  }
+}
+
+function actualizarBarraMemoria() {
+  const activos = sesion.serviciosActivos || [];
+  if (activos.length > 0) {
+    $('memBar').hidden = false;
+    $('memListTxt').textContent = activos.join(' + ');
+  } else {
+    $('memBar').hidden = true;
+    $('memListTxt').textContent = '';
+  }
+}
+
+function registrarMetricaRespuesta(res) {
+  metricas.total++;
+  if (res.estado === 'RESPONDIDA') metricas.respondidas++;
+  else if (res.estado === 'DERIVACION_HUMANA') metricas.derivaciones++;
+  else metricas.abstenciones++;
+  renderMetricas();
+}
+
+async function registrarLead(datos) {
+  const lead = {
+    fecha: new Date().toISOString(),
+    marca: PERFIL.marca,
+    nombre: datos.nombre || 'Cliente web',
+    contacto: datos.contacto || '',
+    servicios: datos.servicios || '',
+    totalTablaClp: Math.round(Number(datos.totalTablaClp || 0)),
+    jornada: datos.jornada || '',
+    dia: datos.dia || '',
+    lang: LANG,
+    esDemo: Boolean(PERFIL.esDemo),
+    webhookUrl: webhookUrlConfig || '',
+    simulacionLocal: Boolean(PERFIL.esDemo),
+    webhookEstado: PERFIL.esDemo
+      ? (webhookUrlConfig ? 'simulado-demo-sin-envio-real' : 'simulado-local-demo')
+      : (webhookUrlConfig ? 'pendiente-webhook' : 'local-navegador')
+  };
+
+  if (usarApi) {
+    try {
+      const r = await fetch('/api/leads', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(lead)
+      });
+      if (r.ok) {
+        const res = await r.json();
+        if (res && res.lead) {
+          lead.fecha = res.lead.fecha || lead.fecha;
+          lead.simulacionLocal = Boolean(res.simulacionLocal);
+          lead.webhookEstado = res.lead.webhookEstado || lead.webhookEstado;
+        }
+      }
+    } catch {}
+  }
+
+  leadsCapturados.unshift(lead);
+  metricas.leads = leadsCapturados.length;
+  renderMetricas();
+  return lead;
+}
+
+function descargarLeadsCsv() {
+  const cols = ['fecha', 'marca', 'nombre', 'contacto', 'servicios', 'total_tabla_clp', 'jornada', 'dia', 'idioma', 'modo_demo', 'estado_webhook'];
+  const q = v => {
+    let s = String(v == null ? '' : v).replace(/[\r\n]+/g, ' ').trim();
+    if (/^[=+\-@\t]/.test(s)) s = "'" + s;
+    return '"' + s.replace(/"/g, '""') + '"';
+  };
+  const rows = [cols.join(',')];
+  for (const l of leadsCapturados) {
+    rows.push([
+      l.fecha, l.marca, l.nombre, l.contacto, l.servicios,
+      l.totalTablaClp, l.jornada, l.dia, l.lang || 'es',
+      l.esDemo ? 'demo-local' : 'produccion', l.webhookEstado
+    ].map(q).join(','));
+  }
+  const csv = '\uFEFF' + rows.join('\r\n') + '\r\n';
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const slug = norm(PERFIL.marca).replace(/\s+/g, '-') || 'negocio';
+  a.href = url;
+  a.download = 'leads-' + slug + '.csv';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+
+function renderLeads() {
+  const en = LANG === 'en';
+  const wrap = $('leadsListWrap');
+  if (!wrap) return;
+  if (!leadsCapturados.length) {
+    wrap.innerHTML = '<div style="font-size:12.4px;color:var(--muted);padding:6px 0">' +
+      (en ? 'No leads saved yet. Click "Request free evaluation / quote" on any verified response to test capture.' : 'Aún no hay prospectos capturados. Haz clic en "Solicitar evaluación / cotización" en cualquier respuesta verificada para probar.') +
+      '</div>';
+    return;
+  }
+  wrap.innerHTML = '<table class="cat compact"><thead><tr>' +
+    '<th>' + (en ? 'Date' : 'Fecha') + '</th>' +
+    '<th>' + (en ? 'Name' : 'Nombre') + '</th>' +
+    '<th>' + (en ? 'Contact' : 'Contacto') + '</th>' +
+    '<th>' + (en ? 'Items' : 'Servicios') + '</th>' +
+    '<th class="num">Total CLP</th>' +
+    '<th>' + (en ? 'Slot' : 'Jornada') + '</th>' +
+    '<th>' + (en ? 'Status' : 'Estado') + '</th>' +
+    '</tr></thead><tbody>' +
+    leadsCapturados.map(l => {
+      const fCorta = String(l.fecha || '').slice(0, 16).replace('T', ' ');
+      return '<tr><td>' + esc(fCorta) + '</td><td><b>' + esc(l.nombre) + '</b></td><td>' + esc(l.contacto) + '</td><td>' + esc(l.servicios) + '</td><td class="num"><b>' + fmtClp(l.totalTablaClp) + '</b></td><td>' + esc(l.jornada) + '</td><td><small>' + esc(l.webhookEstado) + '</small></td></tr>';
+    }).join('') +
+    '</tbody></table>';
+}
+
+function renderMetricas() {
+  const en = LANG === 'en';
+  $('cntM').textContent = metricas.total;
+  $('kpiTotal').textContent = metricas.total;
+  $('kpiResp').textContent = metricas.respondidas;
+  const pct = metricas.total > 0 ? Math.round((metricas.respondidas / metricas.total) * 100) : 0;
+  $('kpiRespPct').textContent = pct + (en ? '% verified autonomy' : '% autonomía con fuente');
+  $('kpiAbst').textContent = metricas.abstenciones;
+  $('kpiDeriv').textContent = metricas.derivaciones;
+  $('kpiPdfs').textContent = metricas.pdfs;
+  $('kpiLeads').textContent = leadsCapturados.length;
+  renderLeads();
+}
+
+function agregarMensajeBot(res) {
+  ultimaRespuesta = res;
+  if (res.sesion_actualizada) sesion = res.sesion_actualizada;
+  actualizarBarraMemoria();
+  registrarMetricaRespuesta(res);
+
+  const nAudit = construirNodoMensajeBot(res, false);
+  $('chatLog').append(nAudit);
+  $('chatLog').scrollTop = $('chatLog').scrollHeight;
+
+  const nFloat = construirNodoMensajeBot(res, true);
+  $('floatLog').append(nFloat);
+  $('floatLog').scrollTop = $('floatLog').scrollHeight;
+
+  renderInspector(res);
+}
+
+function renderInspector(res) {
+  const en = LANG === 'en';
+  const hits = new Set((res?.fuentes_citadas || []).map(f => f.id));
+  $('cntF').textContent = PERFIL.fuentes.length;
+  $('pane-fuentes').innerHTML = '<p style="margin:0 0 10px;font-size:12.8px;color:var(--muted)">' +
+    (en ? 'This is what the assistant knows about the business. It answers only from here.' : 'Esto es lo que el asistente sabe del negocio. Responde solo con esto.') +
+    '</p>' +
+    PERFIL.fuentes.map(f => {
+      const fl = fuenteParaLang(f);
+      return '<div class="srcItem' + (hits.has(f.id) ? ' hit' : '') + '" id="src-card-' + esc(f.id) + '">' +
+        '<b>' + esc(fl.titulo) + (hits.has(f.id) ? (en ? ' · Used in this answer' : ' · Usado en esta respuesta') : '') + '</b>' +
+        '<div>' + esc(fl.extracto) + '</div></div>';
+    }).join('');
+  $('jsonOut').textContent = JSON.stringify(res || { estado: 'EN_ESPERA', sesion, fuentes_disponibles: PERFIL.fuentes.length }, null, 2);
+}
+
+async function enviarPregunta(texto) {
+  const q = String(texto || '').trim();
+  if (!q) return;
+  agregarMensajeUsuario(q);
+  if (usarApi) {
+    try {
+      const payload = { pregunta: q, sesion, lang: LANG };
+      if (esPerfilPersonalizado) payload.perfilTemporal = PERFIL;
+      const r = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (r.ok) {
+        agregarMensajeBot(await r.json());
+        return;
+      }
+    } catch {}
+  }
+  agregarMensajeBot(responderLocalBrowser(q));
+}
+
+/* ==================== VISTA DUAL Y CATÁLOGO WEB ==================== */
+function cambiarVista(nuevaVista) {
+  vistaActual = nuevaVista === 'web' ? 'web' : 'auditoria';
+  const esWeb = vistaActual === 'web';
+  $('vistaAuditoria').hidden = esWeb;
+  $('vistaWeb').hidden = !esWeb;
+  $('btnVistaAuditoria').setAttribute('aria-pressed', String(!esWeb));
+  $('btnVistaWeb').setAttribute('aria-pressed', String(esWeb));
+  if (esWeb) {
+    setFloatAbierto(true);
+    $('floatLog').scrollTop = $('floatLog').scrollHeight;
+  } else {
+    $('chatLog').scrollTop = $('chatLog').scrollHeight;
+  }
+}
+
+function setFloatAbierto(abierto) {
+  floatAbierto = Boolean(abierto);
+  $('floatWidget').hidden = !floatAbierto;
+  $('floatLauncherTxt').textContent = floatAbierto
+    ? (LANG === 'en' ? 'Minimize chat' : 'Minimizar chat')
+    : (LANG === 'en' ? 'Ask prices & FAQ' : 'Consultar precios y dudas');
+}
+
+function seleccionarTabInspector(tabId) {
+  document.querySelectorAll('[data-it]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.it === tabId)));
+  ['fuentes', 'metricas', 'negocio', 'tabla'].forEach(p => { $('pane-' + p).hidden = p !== tabId; });
+}
+
+/* ==================== PERSONALIZADOR EN VIVO "TU NEGOCIO" ==================== */
+function poblarFormularioNegocio() {
+  const en = LANG === 'en';
+  $('custMarca').value = PERFIL.marca || '';
+  $('custColor').value = /^#[0-9a-f]{6}$/i.test(PERFIL.color || '') ? PERFIL.color : '#88462f';
+  $('custNota').value = PERFIL.nota || '';
+  const muestra = PERFIL.servicios.slice(0, 3);
+  while (muestra.length < 3) muestra.push({ nombre: '', precio: 0, duracion: '30 min' });
+  $('custServiciosBox').innerHTML = muestra.map((s, idx) =>
+    '<div class="srvEditRow">' +
+      '<input type="text" data-sn="' + idx + '" value="' + esc(s.nombre) + '" placeholder="' + (en ? 'Item name' : 'Nombre servicio') + '" aria-label="' + (en ? 'Item name' : 'Nombre servicio') + '">' +
+      '<input type="number" data-sp="' + idx + '" value="' + Number(s.precio || 0) + '" min="0" step="1" placeholder="' + (en ? 'Price CLP' : 'Precio CLP') + '" aria-label="' + (en ? 'Price CLP' : 'Precio CLP') + '">' +
+      '<input type="text" data-sd="' + idx + '" value="' + esc(s.duracion || '30 min') + '" placeholder="' + (en ? 'Duration / Sizes' : 'Duración') + '" aria-label="' + (en ? 'Duration / Sizes' : 'Duración') + '">' +
+    '</div>'
+  ).join('');
+}
+
+function renderEjemplosYTabla() {
+  const en = LANG === 'en';
+  const ejemplos = PERFIL.ejemplosPrueba || [];
+  $('scenGrid').innerHTML = ejemplos.map((e, i) =>
+    '<button type="button" data-ex="' + i + '">' + esc((en && e.etiquetaEn) ? e.etiquetaEn : e.etiqueta) + '</button>'
+  ).join('');
+  $('floatChips').innerHTML = ejemplos.slice(0, 4).map((e, i) =>
+    '<button type="button" data-ex="' + i + '">' + esc((en && e.etiquetaEn) ? e.etiquetaEn : e.etiqueta) + '</button>'
+  ).join('');
+
+  $('tablaContainer').innerHTML = '<table class="cat"><thead><tr><th>' + (en ? 'Service / Product' : 'Servicio / Producto') + '</th><th>' + (en ? 'Details' : 'Detalle / Duración') + '</th><th class="num">' + (en ? 'Rate CLP' : 'Tarifa CLP') + '</th></tr></thead><tbody>' +
+    PERFIL.servicios.map(s => '<tr><td><b>' + esc(s.nombre) + '</b>' + (s.notas ? '<br><small style="color:var(--muted)">' + esc(s.notas) + '</small>' : '') + '</td><td>' + esc(s.duracion) + '</td><td class="num"><b>' + fmtClp(s.precio) + '</b></td></tr>').join('') +
+    '</tbody></table>';
+
+  $('webSrvCards').innerHTML = PERFIL.servicios.map((s, idx) =>
+    '<article class="srvCard">' +
+      '<div>' +
+        '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px">' +
+          '<h3>' + esc(s.nombre) + '</h3>' +
+          '<span class="srvPriceTag">' + fmtClp(s.precio) + '</span>' +
+        '</div>' +
+        '<small style="display:block;color:var(--muted);margin-bottom:6px">' + (en ? 'Details / duration: ' : 'Detalle / duración: ') + esc(s.duracion) + '</small>' +
+        '<p style="margin:0;font-size:13.8px;color:var(--muted)">' + esc(s.notas || (en ? '' : '')) + '</p>' +
+      '</div>' +
+      '<button type="button" class="outlineBtn" data-ask-srv="' + idx + '">' + (en ? 'Ask about this service →' : 'Preguntar por este servicio →') + '</button>' +
+    '</article>'
+  ).join('');
+}
+
+function textoSaludoActual() {
+  if (LANG === 'en') {
+    return '<b>Hi, I am the informational assistant for ' + esc(PERFIL.marca) + '.</b><br>I answer strictly using verified catalog prices and policies, remember items across questions, and generate a PDF quote from the official table.';
+  }
+  return '<b>Hola, soy el asistente informativo de ' + esc(PERFIL.marca) + '.</b><br>Puedo contarte precios, horarios y condiciones, y prepararte un presupuesto. ¿Qué necesitas?';
+}
+
+function aplicarIdiomaUi() {
+  const en = LANG === 'en';
+  document.documentElement.lang = en ? 'en' : 'es-CL';
+  $('brandHeaderLink').setAttribute('aria-label', PERFIL.marca + (en ? ', home' : ', inicio'));
+  $('btnLangEs').setAttribute('aria-pressed', String(!en));
+  $('btnLangEn').setAttribute('aria-pressed', String(en));
+  poblarFormularioNegocio();
+
+  $('btnVistaAuditoria').textContent = en ? "Try your details" : "Probar con tus datos";
+  $('btnVistaWeb').textContent = en ? "On your site" : "En tu página";
+  $('modeBadge').textContent = (usarApi ? (en ? 'Active server · ' : 'Servidor activo · ') : (en ? 'Engine: ' : 'Motor: ')) +
+    (usarApi ? modoServidorTexto : (en ? 'Deterministic local RAG' : 'RAG local determinista'));
+
+  $('topDemoPill').textContent = PERFIL.rotuloDemo
+    ? (en && PERFIL.esDemo ? 'FICTIONAL DEMO' : PERFIL.rotuloDemo)
+    : (esPerfilPersonalizado ? (en ? 'Live custom simulation' : 'Simulación personalizada en vivo') : (en ? 'Verified-source assistant' : 'Asistente con fuentes verificadas'));
+
+  $('auditOverline').textContent = en ? "Assistant for your business" : "Asistente para tu negocio";
+  $('auditHeroTitle').innerHTML = en ? 'It answers your customers, <em>with your information.</em>' : 'Responde a tus clientes <em>con tu información.</em>';
+  $('auditHeroDesc').innerHTML = en ? 'It gives prices, opening hours and conditions for <strong id="heroBrandInline">' + esc(PERFIL.marca) + '</strong>, prepares a quote and passes on what a person should answer.' : 'Da precios, horarios y condiciones de <strong id="heroBrandInline">' + esc(PERFIL.marca) + '</strong>, prepara un presupuesto y deriva lo que debe responder una persona.';
+  $('btnGoWebHero').textContent = en ? "See it on a website →" : "Verlo en una página web →";
+
+  $('chatCardTitle').textContent = en ? "Ask a question" : "Haz una pregunta";
+  $('chatCardSub').textContent = en ? "Write as a customer would, or try one of these examples." : "Escribe como lo haría un cliente o prueba uno de estos ejemplos.";
+  $('btnReset').textContent = en ? "Start over" : "Empezar de nuevo";
+  $('scenKicker').textContent = en ? "Examples" : "Ejemplos";
+
+  $('memLabelTxt').textContent = en ? "You are asking about:" : "Estás consultando por:";
+  $('btnMemFollowDur').textContent = en ? 'How long / sizes?' : '¿Y cuánto dura / tallas?';
+  $('btnMemFollowDur').dataset.follow = en ? 'What sizes or duration does it have?' : '¿Y cuánto dura?';
+  $('btnMemFollowDisc').textContent = en ? 'Any discount?' : '¿Hacen descuento?';
+  $('btnMemFollowDisc').dataset.follow = en ? 'Do you offer any discount if I take both?' : '¿Hacen descuento si llevo ambos?';
+  $('btnClearMem').textContent = en ? "× Clear" : "× Borrar";
+
+  $('chatInput').placeholder = en ? "Type your question…" : "Escribe tu pregunta…";
+  $('btnChatSubmit').textContent = en ? 'Ask' : 'Consultar';
+
+  $('tabLblFuentes').textContent = en ? "Information it uses" : "Información que usa";
+  $('tabLblMetricas').textContent = en ? 'Metrics' : 'Métricas';
+  $('tabLblNegocio').textContent = en ? "Try another business" : "Prueba con otro negocio";
+  $('tabLblTabla').textContent = en ? 'Table & JSON' : 'Tabla y JSON';
+
+  $('metricsIntroTxt').textContent = en
+    ? 'Live session metrics for verified autonomy, captured leads, and risk containment:'
+    : 'Resumen operativo de esta sesión para evaluar autonomía, leads y contención de riesgos:';
+  $('kpiLblTotal').textContent = en ? 'Total queries' : 'Consultas totales';
+  $('kpiSubTotal').textContent = en ? 'Processed turns' : 'Turnos procesados';
+  $('kpiLblResp').textContent = en ? 'Answered with source' : 'Resueltas con fuente';
+  $('kpiLblAbst').textContent = en ? 'Safe abstentions' : 'Abstenciones seguras';
+  $('kpiSubAbst').textContent = en ? 'Discounts / injections blocked' : 'Descuentos/inyección frenados';
+  $('kpiLblDeriv').textContent = en ? 'Human handoffs' : 'Derivaciones humanas';
+  $('kpiSubDeriv').textContent = en ? 'Clinical or special cases' : 'Casos clínicos o especiales';
+  $('kpiLblPdfs').textContent = en ? 'PDF quotes' : 'Presupuestos PDF';
+  $('kpiSubPdfs').textContent = en ? 'Calculated from official table' : 'Calculados desde tabla oficial';
+  $('kpiLblLeads').textContent = en ? 'Captured leads' : 'Leads capturados';
+  $('kpiSubLeads').textContent = en ? 'Quote / evaluation requests' : 'Solicitudes de evaluación / cotización';
+
+  $('leadsBoxTitle').textContent = en ? 'Captured leads (Google Sheets / Webhook + CSV)' : 'Prospectos capturados (Google Sheets / Webhook + CSV)';
+  $('leadsModeHint').textContent = PERFIL.esDemo
+    ? (en ? 'Local demo simulation without real external sends.' : 'Simulación local en modo demo sin envíos reales.')
+    : (en ? 'Ready for POST /api/leads & Google Apps Script.' : 'Listo para POST /api/leads y Google Apps Script.');
+  $('lblLeadsWebhook').textContent = en ? 'Google Sheets Apps Script / n8n Webhook (optional)' : 'Webhook Google Sheets Apps Script / n8n (opcional)';
+  $('btnDownloadLeadsCsv').textContent = en ? '↓ Download CSV' : '↓ Descargar CSV';
+  $('metricsWhyTitle').textContent = en ? 'Why track abstentions and handoffs?' : '¿Por qué medir abstenciones y derivaciones?';
+  $('metricsWhyDesc').textContent = en
+    ? 'For clinics, aesthetics, and e-commerce stores, a reliable assistant resolves prices, sizing, and shipping with cited sources while blocking invented discounts or clinical advice.'
+    : 'En salud, estética y tiendas online, un asistente confiable no inventa respuestas: resuelve tarifas, tallas y envíos con fuente y frena a tiempo descuentos inexistentes o dudas clínicas.';
+
+  $('custIntroTxt').textContent = en ? "Change the name, color and prices to see how it would look for another business. Nothing is saved." : "Cambia el nombre, el color y los precios para ver cómo quedaría en otro negocio. No se guarda nada.";
+  $('btnPresetKine').textContent = en ? 'Sample: Kine Sur (Health)' : 'Ejemplo: Kine Sur (Salud)';
+  $('btnPresetNordica').textContent = en ? 'Sample: Nórdica Moda (Store)' : 'Ejemplo: Nórdica Moda (Tienda)';
+  $('btnPresetOriginal').textContent = (en ? 'Restore ' : 'Restaurar ') + PERFIL_INICIAL.marca;
+  $('lblCustMarca').textContent = en ? 'Business name' : 'Nombre del negocio';
+  $('lblCustColor').textContent = en ? 'Color' : 'Color';
+  $('lblCustNota').textContent = en ? "Note for the customer" : "Aviso para el cliente";
+  $('lblCustServicios').textContent = en ? 'Sample items (Name · Price CLP · Details/Duration)' : 'Servicios o productos (Nombre · Precio CLP · Duración/Tallas)';
+  $('btnCustApply').textContent = en ? "See the result" : "Ver cómo queda";
+
+  $('lblSnippetLine').textContent = en ? '1-line embed (isolated Shadow DOM):' : 'Instalación en 1 línea (Shadow DOM aislado):';
+  $('lblLastJson').textContent = en ? 'Latest structured decision (JSON):' : 'Última decisión estructurada (JSON):';
+
+  $('webOverline').textContent = en ? "Example website" : "Página de ejemplo";
+  $('webHeroTitle').innerHTML = en ? 'Clear service, <em>zero wait.</em>' : 'Atención clara, <em>sin esperas.</em>';
+  $('webHeroCopy').innerHTML = en ? 'This is how the assistant would look on the <strong id="webBrandName">' + esc(PERFIL.marca) + '</strong> website. Try it at the bottom right.' : 'Así se vería el asistente en la página de <strong id="webBrandName">' + esc(PERFIL.marca) + '</strong>. Pruébalo abajo a la derecha.';
+  $('btnOpenFloatHero').textContent = en ? "Open the assistant" : "Abrir el asistente";
+  $('btnBackAuditHero').textContent = en ? "Try your details" : "Probar con tus datos";
+  $('webFeatOverline').textContent = en ? 'Clean integration' : 'Integración limpia';
+  $('webFeatTitle').textContent = en ? '1 line of code on your current site' : '1 línea de código en tu web actual';
+  $('webFeatDesc').innerHTML = en
+    ? '<code>widget.js</code> isolates its styles inside <strong>Shadow DOM</strong> to coexist cleanly with WordPress, Shopify, Tiendanube, or custom HTML.'
+    : 'El archivo <code>widget.js</code> encapsula sus estilos en <strong>Shadow DOM</strong> para convivir con WordPress, Tiendanube, Shopify o HTML a medida sin romper tipografías.';
+  $('webFeatPill').textContent = en ? 'Table prices · PDF quote · Leads CSV/Sheets' : 'Precios desde tabla · PDF referencial · Leads CSV/Sheets';
+  $('webRib1').textContent = en ? "✓ Your published prices" : "✓ Tus precios publicados";
+  $('webRib2').textContent = en ? "✓ No made-up discounts" : "✓ Sin inventar descuentos";
+  $('webRib3').textContent = en ? "✓ Passes on to a person when needed" : "✓ Deriva a una persona cuando hace falta";
+  $('webCatOverline').textContent = en ? "Services" : "Servicios";
+  $('webCatTitle').textContent = en ? "Services and prices" : "Servicios y precios";
+  $('webCatDesc').textContent = en ? "Click a service to ask about it." : "Haz clic en un servicio para consultarlo.";
+  $('embedTitle').innerHTML = en ? 'Snippet ready to paste before <code>&lt;/body&gt;</code>' : 'Snippet listo para pegar antes de <code>&lt;/body&gt;</code>';
+  $('embedDesc').innerHTML = en
+    ? 'Connects automatically to <code>POST /api/chat</code> and <code>POST /api/leads</code> (Node or Cloudflare Worker) or uses local fallback.'
+    : 'Conecta automáticamente con <code>POST /api/chat</code> y <code>POST /api/leads</code> (Node o Cloudflare Worker) o usa respaldo local.';
+  $('btnCopyEmbed').textContent = en ? 'Copy snippet' : 'Copiar código';
+  $('floatBrandSub').textContent = en ? "Online assistant" : "Asistente en línea";
+  $('floatInput').placeholder = en ? "Type your question…" : "Escribe tu pregunta…";
+  $('btnFloatSend').textContent = en ? 'Send' : 'Enviar';
+  $('footNoteTxt').textContent = en ? "Fictional demo by Dito Labs. No messages are sent." : "Demo ficticia de Dito Labs. No se envía ningún mensaje.";
+
+  $('rubrosTxt').textContent = en ? 'See it in:' : 'Míralo en:';
+  document.querySelectorAll('[data-rubro]').forEach(b => { b.textContent = en ? b.dataset.en : b.dataset.es; b.setAttribute('aria-pressed', String(PERFIL.marca === b.dataset.marca)); });
+  setFloatAbierto(floatAbierto);
+  renderEjemplosYTabla();
+  renderMetricas();
+  renderInspector(ultimaRespuesta);
+  document.querySelectorAll('[data-welcome-msg]').forEach(el => { el.innerHTML = textoSaludoActual(); });
+}
+
+function setIdioma(nuevoLang) {
+  LANG = nuevoLang === 'en' ? 'en' : 'es';
+  sesion.lang = LANG;
+  aplicarIdiomaUi();
+}
+
+function aplicarPerfilActivo(nuevoPerfil, personalizado) {
+  PERFIL = JSON.parse(JSON.stringify(nuevoPerfil));
+  esPerfilPersonalizado = Boolean(personalizado);
+
+  const rootStyle = document.documentElement.style;
+  rootStyle.setProperty('--rust', PERFIL.color || '#88462f');
+  rootStyle.setProperty('--linen', PERFIL.fondo || '#f1e9df');
+  rootStyle.setProperty('--ink', PERFIL.tinta || '#34261f');
+
+  const marcaDot = String(PERFIL.marca || 'negocio').toLowerCase() + '.';
+  document.title = PERFIL.marca + ' · Asistente de preguntas';
+  $('brandLogoTxt').textContent = marcaDot;
+  $('footBrandTxt').textContent = marcaDot;
+  $('floatBrandTitle').textContent = marcaDot;
+  $('floatLauncherBrand').textContent = marcaDot;
+
+  poblarFormularioNegocio();
+  reiniciarConversacion();
+  aplicarIdiomaUi();
+}
+
+function ejecutarEjemplo(ej) {
+  if (!ej) return;
+  const en = LANG === 'en';
+  const preg = (en && ej.preguntaEn) ? ej.preguntaEn : ej.pregunta;
+  const prev = (en && ej.requiereContextoPrevioEn) ? ej.requiereContextoPrevioEn : ej.requiereContextoPrevio;
+  if (prev && (!sesion.serviciosActivos || sesion.serviciosActivos.length === 0)) {
+    enviarPregunta(prev).then(() => {
+      setTimeout(() => enviarPregunta(preg), 180);
+    });
+    return;
+  }
+  enviarPregunta(preg);
+}
+
+function reiniciarConversacion() {
+  sesion = { serviciosActivos: [], turnos: 0, lang: LANG };
+  ultimaRespuesta = null;
+  actualizarBarraMemoria();
+  const saludoHtml = textoSaludoActual();
+  for (const contId of ['chatLog', 'floatLog']) {
+    $(contId).innerHTML = '';
+    const d = document.createElement('div');
+    d.className = 'msg bot';
+    d.dataset.welcomeMsg = '1';
+    d.innerHTML = saludoHtml;
+    $(contId).append(d);
+  }
+  renderInspector(null);
+}
+
+function init() {
+  $('btnLangEs').onclick = () => setIdioma('es');
+  $('btnLangEn').onclick = () => setIdioma('en');
+
+  $('btnVistaAuditoria').onclick = () => { cambiarVista('auditoria'); seleccionarTabInspector('negocio'); };
+  $('btnVistaWeb').onclick = () => cambiarVista('web');
+  $('btnGoWebHero').onclick = () => cambiarVista('web');
+  $('btnBackAuditHero').onclick = () => { cambiarVista('auditoria'); seleccionarTabInspector('negocio'); };
+  document.querySelectorAll('[data-rubro]').forEach(b => { b.onclick = () => { const r = b.dataset.rubro; aplicarPerfilActivo(r === 'kine' ? PRESET_KINE : r === 'tienda' ? PRESET_NORDICA : PERFIL_INICIAL, r !== 'alba'); if (innerWidth > 600) setFloatAbierto(true); }; });
+  $('btnOpenFloatHero').onclick = () => setFloatAbierto(true);
+  $('btnCloseFloat').onclick = () => setFloatAbierto(false);
+  $('floatLauncher').onclick = () => setFloatAbierto(!floatAbierto);
+
+  $('scenGrid').onclick = e => {
+    const b = e.target.closest('[data-ex]');
+    if (b) ejecutarEjemplo(PERFIL.ejemplosPrueba[+b.dataset.ex]);
+  };
+  $('floatChips').onclick = e => {
+    const b = e.target.closest('[data-ex]');
+    if (b) ejecutarEjemplo(PERFIL.ejemplosPrueba[+b.dataset.ex]);
+  };
+  $('webSrvCards').onclick = e => {
+    const b = e.target.closest('[data-ask-srv]');
+    if (!b) return;
+    const srv = PERFIL.servicios[+b.dataset.askSrv];
+    if (!srv) return;
+    setFloatAbierto(true);
+    enviarPregunta(LANG === 'en' ? ('How much is ' + srv.nombre + ' and what are the details?') : ('¿Cuánto cuesta ' + srv.nombre + ' y qué detalle tiene?'));
+  };
+
+  $('btnCopyEmbed').onclick = () => {
+    const snippet = '<script src="widget.js" data-api="/api/chat"><\/script>';
+    try {
+      navigator.clipboard.writeText(snippet);
+      $('btnCopyEmbed').textContent = LANG === 'en' ? '✓ Snippet copied' : '✓ Código copiado';
+    } catch {
+      $('btnCopyEmbed').textContent = LANG === 'en' ? 'Copy code block' : 'Copia el bloque oscuro';
+    }
+  };
+
+  $('btnDownloadLeadsCsv').onclick = descargarLeadsCsv;
+  $('leadsWebhookUrl').oninput = e => { webhookUrlConfig = e.target.value.trim(); };
+
+  document.querySelectorAll('[data-it]').forEach(btn => {
+    btn.onclick = () => seleccionarTabInspector(btn.dataset.it);
+  });
+
+  document.querySelectorAll('[data-follow]').forEach(btn => {
+    btn.onclick = () => enviarPregunta(btn.dataset.follow);
+  });
+
+  $('btnClearMem').onclick = () => {
+    sesion = { serviciosActivos: [], turnos: sesion.turnos, lang: LANG };
+    actualizarBarraMemoria();
+  };
+
+  $('chatForm').onsubmit = e => {
+    e.preventDefault();
+    const val = $('chatInput').value;
+    $('chatInput').value = '';
+    enviarPregunta(val);
+  };
+  $('floatForm').onsubmit = e => {
+    e.preventDefault();
+    const val = $('floatInput').value;
+    $('floatInput').value = '';
+    enviarPregunta(val);
+  };
+
+  $('btnReset').onclick = reiniciarConversacion;
+
+  $('btnPresetKine').onclick = () => aplicarPerfilActivo(PRESET_KINE, true);
+  $('btnPresetNordica').onclick = () => aplicarPerfilActivo(PRESET_NORDICA, true);
+  $('btnPresetOriginal').onclick = () => aplicarPerfilActivo(PERFIL_INICIAL, false);
+
+  $('custForm').onsubmit = e => {
+    e.preventDefault();
+    const marca = $('custMarca').value.trim() || 'Mi Negocio';
+    const color = $('custColor').value || '#88462f';
+    const nota = $('custNota').value.trim();
+    const nuevosSrvs = [];
+    for (let i = 0; i < 3; i++) {
+      const n = document.querySelector('[data-sn="' + i + '"]').value.trim();
+      const p = Number(document.querySelector('[data-sp="' + i + '"]').value) || 0;
+      const d = document.querySelector('[data-sd="' + i + '"]').value.trim() || '30 min';
+      if (n) nuevosSrvs.push({ nombre: n, precio: p, duracion: d, notas: '' });
+    }
+    if (!nuevosSrvs.length) nuevosSrvs.push({ nombre: 'Servicio Base', precio: 25000, duracion: '30 min', notas: '' });
+
+    const tagsCat = ['precio', 'precios', 'valor', 'cuesta', 'cuanto', 'tarifa', 'catalogo', 'duracion', 'servicios', 'talla', 'tallas', 'envio', 'despacho', 'cambio'];
+    for (const s of nuevosSrvs) {
+      for (const w of norm(s.nombre).split(' ')) if (w.length >= 3) tagsCat.push(w);
+    }
+
+    const textoCat = 'Tarifas vigentes en CLP de ' + marca + ': ' +
+      nuevosSrvs.map(s => s.nombre + ' ' + fmtClp(s.precio) + ' (' + s.duracion + ')').join(', ') + '.';
+
+    const s0 = nuevosSrvs[0];
+    const s1 = nuevosSrvs[1] || nuevosSrvs[0];
+    const customPerfil = {
+      modo: 'Personalizado',
+      esDemo: true,
+      marca,
+      subtitulo: 'Simulación personalizada en vivo',
+      rotuloDemo: 'TU NEGOCIO · PRUEBA EN VIVO',
+      color,
+      fondo: '#f3efe9',
+      tinta: '#26201c',
+      nota,
+      whatsappDemo: '56900000000',
+      servicios: nuevosSrvs,
+      fuentes: [
+        { id: 'F1', titulo: 'Catálogo oficial de servicios y precios CLP', tags: tagsCat, texto: textoCat },
+        { id: 'F2', titulo: 'Horarios, tallas y envíos / reservas', tags: ['horario', 'horarios', 'hora', 'abierto', 'sabado', 'agendar', 'cancelar', 'talla', 'tallas', 'envio', 'despacho', 'cambio', 'devolucion'], texto: 'Atención lunes a viernes de 09:30 a 19:00. Cambios o cancelaciones sin costo con 24 horas de anticipación.' },
+        { id: 'F3', titulo: 'Medios de pago y descuentos', tags: ['pago', 'pagar', 'tarjeta', 'transferencia', 'descuento', 'promocion', '2x1', 'oferta', 'rebaja'], texto: 'Aceptamos transferencia, débito y crédito. No existen descuentos ni promociones 2x1 fuera de lo publicado en el catálogo.' },
+        { id: 'F4', titulo: 'Límites y derivación humana obligatoria', tags: ['embarazo', 'alergia', 'dolor', 'medico', 'clinico', 'urgencia', 'reclamo', 'persona', 'humano'], texto: 'Casos clínicos personales, condiciones médicas o solicitudes especiales se derivan siempre a una persona del equipo de ' + marca + '.' }
+      ],
+      ejemplosPrueba: [
+        { etiqueta: 'Precio de ' + s0.nombre, etiquetaEn: 'Price of ' + s0.nombre, pregunta: '¿Cuánto cuesta ' + s0.nombre + ' y qué horarios tienen?', preguntaEn: 'How much is ' + s0.nombre + ' and what are your hours?' },
+        { etiqueta: '¿Hay descuento?', etiquetaEn: 'Any discount?', pregunta: '¿Hacen 30% de descuento en efectivo o 2x1?', preguntaEn: 'Do you offer a 30% cash discount or 2x1?' },
+        { etiqueta: 'Consulta de salud', etiquetaEn: 'Health question', pregunta: 'Tengo una condición médica y dolor agudo, ¿puedo atenderme igual?', preguntaEn: 'I have a medical condition and severe pain, can I still get it?' },
+        { etiqueta: 'Sumar otro', etiquetaEn: 'Add another', pregunta: '¿Y cuánto dura? Súmale ' + s1.nombre + '.', preguntaEn: 'How long does it take? Add ' + s1.nombre + '.', requiereContextoPrevio: '¿Cuánto cuesta ' + s0.nombre + '?', requiereContextoPrevioEn: 'How much is ' + s0.nombre + '?' }
+      ]
+    };
+    aplicarPerfilActivo(customPerfil, true);
+    cambiarVista('web');
+    scrollTo(0, 0);
+    enviarPregunta(LANG === 'en' ? ('How much is ' + s0.nombre + '?') : ('¿Cuánto cuesta ' + s0.nombre + '?'));
+  };
+
+  aplicarPerfilActivo(PERFIL_INICIAL, false);
+  renderMetricas();
+
+  if (location.protocol.startsWith('http')) {
+    fetch('/api/salud').then(r => r.ok ? r.json() : null).then(d => {
+      if (d && d.ok) {
+        usarApi = true;
+        modoServidorTexto = d.modo || 'rag-local-determinista';
+        aplicarIdiomaUi();
+      }
+    }).catch(() => {});
+  }
+}
+
+init();
+cambiarVista('web');
+</script>
+<style>
+:root{--guia:0px}
+body{padding-bottom:var(--guia)!important}
+html{scroll-padding-bottom:var(--guia)}
+#guia{position:fixed;z-index:80;left:0;right:0;bottom:0;box-sizing:border-box;padding:12px clamp(16px,3vw,40px);background:#fffefa;color:#25241e;border-top:1px solid #25241e40;font:15px/1.4 "Segoe UI",system-ui,sans-serif;text-align:left;display:grid;grid-template-columns:auto 1fr auto;gap:4px 24px;align-items:center}
+#guia[hidden],#guiaAbrir[hidden]{display:none!important}
+#guia small{color:#5b534d;font:13px/1.4 "Segoe UI",system-ui,sans-serif;letter-spacing:0;text-transform:none;margin:0;white-space:nowrap}
+#guia .txt{display:block}
+#guia strong{display:block;font-size:16px;color:#25241e}
+#guia p{margin:0;font-size:15px;line-height:1.4;color:#25241e;max-width:none}
+#guia .bot{display:flex;gap:8px;align-items:center}
+#guia button{font:600 14px/1 "Segoe UI",system-ui,sans-serif;min-height:42px;padding:0 16px;border-radius:21px;border:1px solid #25241e55;background:#fffefa;color:#25241e;cursor:pointer;white-space:nowrap}
+#guia .sig{background:#25241e;color:#fff}
+#guia .fin{border-color:transparent;text-decoration:underline;padding:0 6px}
+#guiaAbrir{font:600 14px/1 "Segoe UI",system-ui,sans-serif;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid #25241e55;background:#fffefa;color:#25241e;cursor:pointer;white-space:nowrap}
+#guia button:focus-visible,#guiaAbrir:focus-visible{outline:3px solid #1c5fd4;outline-offset:2px}
+.guiaFoco{outline:3px solid #1c5fd4!important;outline-offset:4px!important}
+@media(max-width:760px){#guia{grid-template-columns:1fr;gap:4px;padding:12px 16px}#guia .bot{margin-top:6px}#guia .fin{margin-left:auto}}
+@media print{#guia,#guiaAbrir{display:none}}
+</style>
+<section id="guia" aria-label="Guía de la demo" hidden><small></small><div class="txt"><strong></strong><p aria-live="polite"></p></div><div class="bot"><button type="button" class="atr"></button><button type="button" class="sig"></button><button type="button" class="fin"></button></div></section>
+<button type="button" id="guiaAbrir" hidden></button>
+<script>
+(()=>{
+const pasos=[
+{t:['Pregunta como un cliente','Ask as a customer'],x:['Toca un ejemplo del chat, como «Precio y horario», o escribe tu pregunta.','Tap an example in the chat, such as “Price and hours”, or type a question.'],en:'#floatWidget',antes(){cambiarVista('web')}},
+{t:['Pregunta por un servicio','Ask about a service'],x:['Toca «Preguntar por este servicio». La respuesta aparece en el chat y puedes descargar un presupuesto.','Tap “Ask about this service”. The answer appears in the chat and you can download a quote.'],en:'#webSrvCards button',antes(){cambiarVista('web');if(innerWidth<=600)setFloatAbierto(false)}},
+{t:['Míralo en otro negocio','See it in another business'],x:['Cambia entre estética, kinesiología y tienda. Cambian los precios, los colores y las respuestas.','Switch between aesthetics, physiotherapy and a shop. Prices, colors and answers change.'],en:'#rubros',antes(){cambiarVista('web');if(innerWidth<=600)setFloatAbierto(false)}},
+{t:['Prueba con tus datos','Try your own details'],x:['Escribe el nombre de tu negocio y tus precios. Luego toca «Ver cómo queda».','Enter your business name and prices, then tap “See the result”.'],en:'#custForm',antes(){cambiarVista('auditoria');seleccionarTabInspector('negocio')}}
+],g=document.getElementById('guia'),ab=document.getElementById('guiaAbrir'),q=s=>g.querySelector(s)
+const en=()=>typeof LANG!=='undefined'&&LANG==='en',tx=t=>Array.isArray(t)?t[en()?1:0]:t
+let i=0,foco=null
+const limpiar=()=>{foco&&foco.classList.remove('guiaFoco');foco=null}
+const textos=()=>{const p=pasos[i],u=i===pasos.length-1
+ q('small').textContent=tx(['Guía · Paso ','Guide · Step '])+(i+1)+tx([' de ',' of '])+pasos.length
+ q('strong').textContent=tx(p.t);q('p').textContent=tx(p.x)
+ q('.atr').textContent=tx(['Atrás','Back']);q('.atr').hidden=!i;q('.atr').style.display=i?'':'none'
+ q('.sig').textContent=u?tx(['Listo','Done']):tx(['Siguiente','Next'])
+ q('.fin').textContent=tx(['Cerrar guía','Close']);q('.fin').style.display=u?'none':''
+ ab.textContent=tx(['Ver guía','Show guide']);g.setAttribute('aria-label',tx(['Guía de la demo','Demo guide']))}
+const ubicar=()=>document.documentElement.style.setProperty('--guia',g.hidden?'0px':Math.ceil(g.getBoundingClientRect().height)+'px')
+document.querySelector('.headControls').append(ab)
+const paso=(n,mover)=>{i=n;limpiar();const p=pasos[i];try{p.antes&&p.antes()}catch(e){}
+ textos();g.hidden=false;ab.hidden=true;ubicar()
+ setTimeout(()=>{foco=[...document.querySelectorAll(p.en)].find(e=>e.getClientRects().length)||null
+  if(!foco)return
+  foco.classList.add('guiaFoco')
+  const c=foco.getBoundingClientRect(),oculto=c.top<0||c.bottom>innerHeight-g.offsetHeight-8
+  if((mover||oculto)&&getComputedStyle(foco).position!=='fixed'&&!foco.closest('#floatWidget'))foco.scrollIntoView({block:'center'})},90)}
+const cerrar=()=>{limpiar();g.hidden=true;ab.hidden=false;ubicar();ab.focus({preventScroll:true})}
+q('.atr').onclick=()=>paso(i-1,true)
+q('.sig').onclick=()=>i<pasos.length-1?paso(i+1,true):cerrar()
+q('.fin').onclick=cerrar
+ab.onclick=()=>{paso(0,true);q('.sig').focus({preventScroll:true})}
+document.addEventListener('click',e=>{if(e.target.closest('#btnLangEs,#btnLangEn'))setTimeout(textos,0); setTimeout(ubicar,60)})
+addEventListener('resize',ubicar)
+textos();paso(0,false)
+})()
+</script>
+</body>
+</html>

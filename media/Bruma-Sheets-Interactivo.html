@@ -1,0 +1,2986 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<title>Bruma · Panel Comercial en Google Sheets + Apps Script (Demo interactiva)</title>
+<style>
+  :root {
+    --ink: #183D36;
+    --rust: #A54424;
+    --pale: #E6F2EA;
+    --cream: #FCF9F1;
+    --paper: #ffffff;
+    --line: #cfddd8;
+    --muted: #4e6761;
+    --sheet-green: #0f7b3e;
+    --amber-bg: #ffdfac;
+    --amber-fg: #17499b;
+    --blue-bg: #eaf4ff;
+    --blue-fg: #144da2;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0;
+    font: 14.5px/1.48 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    background: #eef3f1;
+    color: var(--ink);
+  }
+  button, select, input, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid #e07a2b; outline-offset: 2px; }
+
+  /* Barra superior estilo Google Sheets */
+  .topbar {
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+    padding: 10px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .docTitle {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+  }
+  .sheetIcon {
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    background: var(--sheet-green);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    flex: none;
+  }
+  .docTitle h1 {
+    margin: 0;
+    font-size: 1.06rem;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .badgeDemo {
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 99px;
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #f59e0b;
+  }
+  .docMeta {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .menuActions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .actBtn {
+    padding: 8px 13px;
+    border-radius: 9px;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--ink);
+    font-weight: 650;
+    font-size: 0.84rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .actBtn:hover { background: var(--pale); }
+  .actBtn.primary {
+    background: var(--ink);
+    color: #fff;
+    border-color: var(--ink);
+  }
+  .actBtn.primary:hover { opacity: 0.93; }
+  .actBtn.rust {
+    background: var(--rust);
+    color: #fff;
+    border-color: var(--rust);
+  }
+
+  /* Barra de fórmulas fx */
+  .fxBar {
+    background: #f8fbfa;
+    border-bottom: 1px solid var(--line);
+    padding: 6px 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 0.81rem;
+  }
+  .fxCell {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    padding: 2px 8px;
+    font-weight: 700;
+    min-width: 78px;
+    text-align: center;
+  }
+  .fxTag { color: var(--muted); font-weight: 700; font-style: italic; }
+  .fxExpr {
+    color: #1b4b3f;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Layout principal: Hoja + Sidebar Apps Script */
+  .workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 355px;
+    min-height: calc(100vh - 140px);
+  }
+  .workspace.noSidebar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sheetArea {
+    padding: 16px 18px 24px;
+    overflow-x: auto;
+  }
+
+  /* Pestañas de hojas estilo Google Sheets */
+  .sheetTabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+    border-bottom: 2px solid var(--line);
+    padding-bottom: 8px;
+  }
+  .sheetTab {
+    padding: 8px 14px;
+    border-radius: 9px 9px 4px 4px;
+    border: 1px solid var(--line);
+    background: #fff;
+    font-weight: 700;
+    font-size: 0.86rem;
+    color: var(--muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .sheetTab[aria-selected="true"] {
+    background: var(--ink);
+    color: #fff;
+    border-color: var(--ink);
+  }
+  .pillCount {
+    font-size: 0.74rem;
+    padding: 1px 7px;
+    border-radius: 99px;
+    background: #fde68a;
+    color: #78350f;
+    font-weight: 800;
+  }
+  .pillCount.crit {
+    background: #fecaca;
+    color: #991b1b;
+  }
+
+  /* Tarjeta contenedora de hoja */
+  .sheetPaper {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 18px;
+    box-shadow: 0 6px 20px rgba(24, 61, 54, 0.05);
+  }
+  .bannerInk {
+    background: var(--ink);
+    color: #fff;
+    padding: 14px 18px;
+    border-radius: 11px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .bannerInk h2 { margin: 0; font-size: 1.15rem; letter-spacing: -0.02em; }
+  .bannerInk small { color: #cbe3dc; font-size: 0.82rem; }
+
+  /* Filtros ámbar combinables */
+  .filtersBar {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .filterCell {
+    background: var(--amber-bg);
+    border: 1.5px solid #eab308;
+    border-radius: 10px;
+    padding: 7px 10px;
+  }
+  .filterCell label {
+    display: block;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 800;
+    color: #78350f;
+    margin-bottom: 3px;
+  }
+  .filterCell select {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    color: var(--amber-fg);
+    font-weight: 800;
+    font-size: 0.92rem;
+    padding: 2px 0;
+  }
+
+  /* Grid de KPIs */
+  .kpiGrid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .kpiBox {
+    background: var(--pale);
+    border: 1px solid #bdd4cb;
+    border-radius: 11px;
+    padding: 11px 13px;
+    cursor: pointer;
+    transition: transform .12s;
+  }
+  .kpiBox:hover { transform: translateY(-1px); border-color: var(--ink); }
+  .kpiBox.accent {
+    background: #fdf3ef;
+    border-color: #ecc8ba;
+  }
+  .kpiBox span {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
+  .kpiBox.accent span { color: var(--rust); }
+  .kpiBox strong {
+    display: block;
+    font-size: 1.28rem;
+    margin-top: 3px;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+  .kpiBox small {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* Gráfico SVG + Tablas */
+  .chartCard {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+    background: #fcfefd;
+  }
+  .chartHead {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .chartHead h3 { margin: 0; font-size: 0.96rem; }
+  .legend { display: flex; gap: 14px; font-size: 0.82rem; font-weight: 700; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; }
+
+  .tableWrap { overflow-x: auto; }
+  table.grid {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+    font-variant-numeric: tabular-nums;
+  }
+  table.grid th {
+    background: var(--ink);
+    color: #fff;
+    text-align: left;
+    padding: 8px 10px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  table.grid th.num, table.grid td.num { text-align: right; }
+  table.grid td {
+    padding: 7px 10px;
+    border-bottom: 1px solid #e3ece9;
+    white-space: nowrap;
+  }
+  table.grid tr:nth-child(even) td { background: #f6faf8; }
+  table.grid tr:hover td { background: #e8f3ee; }
+  table.grid td.editCell {
+    background: var(--blue-bg);
+    color: var(--blue-fg);
+    font-weight: 600;
+  }
+  table.grid.compact th, table.grid.compact td {
+    padding: 6px 6px;
+    font-size: 0.79rem;
+  }
+  table.grid.compact td.wrapCell {
+    white-space: normal;
+    word-break: break-word;
+    max-width: 175px;
+  }
+  .spark {
+    display: inline-block;
+    height: 11px;
+    border-radius: 3px;
+    background: var(--ink);
+    vertical-align: middle;
+  }
+  .split2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-top: 16px;
+  }
+  .split2 h3 { margin: 0 0 8px; font-size: 0.95rem; }
+
+  .stBadge {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 99px;
+    font-weight: 800;
+    font-size: 0.76rem;
+    white-space: nowrap;
+  }
+  .st-OK { background: #dcfce7; color: #14532d; }
+  .st-Reposicion { background: #fef3c7; color: #92400e; }
+  .st-Critico { background: #fee2e2; color: #991b1b; }
+
+  /* Simulador de Márgenes y Controles de Stock */
+  .simControls {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .simCard {
+    background: var(--blue-bg);
+    border: 1px solid #bfdbfe;
+    border-radius: 11px;
+    padding: 11px 13px;
+  }
+  .simCardHead {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+    font-size: 0.82rem;
+    font-weight: 750;
+    color: var(--blue-fg);
+  }
+  .simCardHead input[type="number"] {
+    width: 74px;
+    text-align: right;
+    padding: 3px 6px;
+    border: 1px solid #93c5fd;
+    border-radius: 6px;
+    background: #fff;
+    font-weight: 800;
+    color: var(--ink);
+  }
+  .simCard input[type="range"] {
+    width: 100%;
+    accent-color: var(--ink);
+    cursor: pointer;
+  }
+  .simScale {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .presetBar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .presetBtn {
+    padding: 6px 11px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: #fff;
+    font-size: 0.8rem;
+    font-weight: 650;
+  }
+  .presetBtn:hover { background: var(--pale); }
+  .presetBtn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .simKpiGrid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .deltaTag {
+    display: inline-block;
+    font-size: 0.74rem;
+    font-weight: 750;
+    padding: 1px 7px;
+    border-radius: 99px;
+    margin-top: 3px;
+  }
+  .deltaTag.pos { background: #dcfce7; color: #14532d; }
+  .deltaTag.neg { background: #fee2e2; color: #991b1b; }
+  .deltaTag.neu { background: #e2e8f0; color: #334155; }
+  .invSummaryBar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 14px;
+    border-radius: 11px;
+    background: #fff8eb;
+    border: 1px solid #f59e0b;
+    margin-bottom: 14px;
+  }
+  .invPills { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .invInlineInput {
+    width: 72px;
+    padding: 3px 6px;
+    border: 1px solid #93c5fd;
+    border-radius: 6px;
+    background: #fff;
+    color: var(--blue-fg);
+    font-weight: 700;
+    text-align: right;
+    font-size: 0.83rem;
+  }
+  .covTrack {
+    width: 82px;
+    height: 8px;
+    border-radius: 99px;
+    background: #e2ece8;
+    overflow: hidden;
+    display: inline-block;
+    vertical-align: middle;
+    margin-right: 6px;
+  }
+  .covFill { display: block; height: 100%; border-radius: 99px; }
+  .miniActBtn {
+    padding: 4px 9px;
+    border-radius: 7px;
+    border: 1px solid var(--rust);
+    background: #fff5f2;
+    color: var(--rust);
+    font-size: 0.76rem;
+    font-weight: 750;
+  }
+  .miniActBtn:hover { background: var(--rust); color: #fff; }
+  @media (max-width: 720px) {
+    .simControls, .simKpiGrid { grid-template-columns: 1fr; }
+  }
+
+  /* Barra lateral Apps Script */
+  .sidebar {
+    background: var(--cream);
+    border-left: 1px solid var(--line);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .sbHead {
+    background: var(--ink);
+    color: #fff;
+    padding: 11px 13px;
+    border-radius: 11px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .sbHead strong { display: block; font-size: 0.93rem; }
+  .sbHead small { color: #c7e2da; font-size: 0.76rem; }
+  .sbTabs {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+  }
+  .sbTabs button {
+    padding: 7px 2px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: #fff;
+    font-weight: 700;
+    font-size: 0.69rem;
+  }
+  .sbTabs button[aria-selected="true"] {
+    background: var(--ink);
+    color: #fff;
+    border-color: var(--ink);
+  }
+  .sbCard {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    padding: 12px;
+  }
+  .sbCard label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    margin: 8px 0 3px;
+  }
+  .sbCard label:first-child { margin-top: 0; }
+  .sbCard input, .sbCard select, .sbCard textarea {
+    width: 100%;
+    padding: 7px 9px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #fff;
+    font-size: 0.85rem;
+  }
+  .sbCard textarea {
+    min-height: 128px;
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 0.76rem;
+    line-height: 1.38;
+  }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .sbBtn {
+    width: 100%;
+    margin-top: 10px;
+    padding: 9px 11px;
+    border-radius: 9px;
+    border: 0;
+    font-weight: 750;
+    font-size: 0.84rem;
+    background: var(--rust);
+    color: #fff;
+  }
+  .sbBtn.alt {
+    background: var(--pale);
+    color: var(--ink);
+    border: 1px solid #b8d2c9;
+    margin-top: 7px;
+  }
+  .toast {
+    margin-top: 9px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+  }
+  .toast.ok { background: #dcfce7; color: #14532d; border: 1px solid #86efac; }
+  .toast.err { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+  .codePre {
+    background: #102622;
+    color: #e4f2ee;
+    padding: 14px;
+    border-radius: 11px;
+    overflow-x: auto;
+    font: 12.5px/1.48 ui-monospace, Consolas, monospace;
+    max-height: 440px;
+  }
+  footer.demoFoot {
+    padding: 12px 18px;
+    background: #e3ece9;
+    border-top: 1px solid var(--line);
+    font-size: 0.8rem;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  @media (max-width: 1060px) {
+    .workspace { grid-template-columns: minmax(0, 1fr); }
+    .sidebar { border-left: 0; border-top: 2px solid var(--line); }
+  }
+  @media (max-width: 720px) {
+    .filtersBar, .kpiGrid, .split2 { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 460px) {
+    .filtersBar, .kpiGrid, .split2, .row2 { grid-template-columns: 1fr; }
+    .topbar { padding: 10px 12px; }
+    .sheetArea { padding: 12px; }
+    .sheetPaper { padding: 12px; }
+  }
+</style>
+<style>#inCsv,label[for=inCsv],.fxBar,[data-sheet=code],#sheet-code,[data-sbtab=csv],#sheet-rev th:nth-child(4),#sheet-rev tbody td:nth-child(4):not([colspan]),table:has(#tblGfPuente) :is(th,td):nth-child(4){display:none!important}</style>
+<style>#simChart text{font-size:12px}
+table.grid th{white-space:normal}
+#sheet-inv table :is(th,td):is(:nth-child(1),:nth-child(3),:nth-child(10)){display:none}
+#sheet-sim table:has(#tblSimCat) :is(th,td):nth-child(6),#sheet-sim table:has(#tblSimProd) :is(th,td):is(:nth-child(2),:nth-child(5)){display:none}
+.sheetTabs{flex-wrap:wrap;gap:6px}.sheetTab{padding-inline:11px!important}
+@media(max-width:760px){.tableWrap::before{content:'Desliza la tabla para ver más →';display:block;position:sticky;left:0;width:max-content;font-size:13px;color:var(--muted);padding:0 0 6px}}</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="docTitle">
+    <div class="sheetIcon" aria-hidden="true">⊞</div>
+    <div>
+      <h1>
+        <span>Bruma · Café de especialidad (2025)</span>
+        <span class="badgeDemo">DEMO FICTICIA · DATOS SIMULADOS</span>
+      </h1>
+      <div class="docMeta">Ventas, ganancias, stock y cobros en una planilla</div>
+    </div>
+  </div>
+  <div class="menuActions">
+    <button type="button" class="actBtn rust" id="btnQuickCsv">Probar datos con errores</button>
+    <button type="button" class="actBtn" id="btnVerCorreo">Ver resumen semanal</button>
+    <button type="button" class="actBtn" id="btnExportCsv">Descargar datos</button>
+    <button type="button" class="actBtn" id="btnResetTodo">Empezar de nuevo</button>
+    <button type="button" class="actBtn primary" id="btnToggleSb" aria-expanded="true">Registrar venta</button>
+  </div>
+</header>
+
+<div class="fxBar" aria-label="Barra de fórmula activa">
+  <span class="fxCell" id="fxCell">Panel!D6</span>
+  <span class="fxTag">fx</span>
+  <span class="fxExpr" id="fxExpr">=A6-B6-C6  /* Utilidad operacional descontando costos directos y gastos comunes asignados */</span>
+</div>
+
+<div class="workspace" id="workspace">
+  <main class="sheetArea">
+    <div class="sheetTabs" role="tablist" aria-label="Pestañas del libro Google Sheets">
+      <button type="button" class="sheetTab" role="tab" data-sheet="panel" aria-selected="true">Resumen</button>
+      <button type="button" class="sheetTab" role="tab" data-sheet="movs" aria-selected="false">Ventas <span class="pillCount" id="tabCntMov">0</span></button>
+      <button type="button" class="sheetTab" role="tab" data-sheet="inv" aria-selected="false">Stock <span class="pillCount crit" id="tabCntInv">0</span></button>
+      <button type="button" class="sheetTab" role="tab" data-sheet="sim" aria-selected="false">Probar precios</button>
+      <button type="button" class="sheetTab" role="tab" data-sheet="gf" aria-selected="false">Gastos fijos</button>
+      <button type="button" class="sheetTab" role="tab" data-sheet="cc" aria-selected="false">Por cobrar <span class="pillCount crit" id="tabCntCc">0</span></button>
+      <button type="button" class="sheetTab" role="tab" data-sheet="rev" aria-selected="false">Datos por revisar <span class="pillCount" id="tabCntRev">0</span></button>
+      <button type="button" class="sheetTab" role="tab" data-sheet="mail" aria-selected="false">Resumen semanal</button>
+      <button type="button" class="sheetTab" role="tab" data-sheet="code" aria-selected="false">⚙️ Código Apps Script</button>
+    </div>
+
+    <!-- PESTAÑA 1: PANEL -->
+    <section id="sheet-panel" class="sheetPaper">
+      <div class="bannerInk">
+        <div>
+          <h2 id="panelTitle">Bruma / Café de especialidad • 2025</h2>
+          <small>Cambia un filtro o registra una venta y mira cómo se actualiza todo.</small>
+        </div>
+        <small>CLP sin IVA</small>
+      </div>
+
+      <div class="filtersBar" aria-label="Filtros combinables del Panel">
+        <div class="filterCell">
+          <label for="fltPeriodo">Período</label>
+          <select id="fltPeriodo"></select>
+        </div>
+        <div class="filterCell">
+          <label for="fltCat">Categoría</label>
+          <select id="fltCat"></select>
+        </div>
+        <div class="filterCell">
+          <label for="fltCanal">Dónde se vendió</label>
+          <select id="fltCanal"></select>
+        </div>
+        <div class="filterCell">
+          <label for="fltProd">Producto</label>
+          <select id="fltProd"></select>
+        </div>
+      </div>
+
+      <div class="kpiGrid" id="kpiGrid"></div>
+
+      <div class="chartCard">
+        <div class="chartHead">
+          <h3>Evolución mensual · Ventas y ganancia</h3>
+          <div class="legend">
+            <span><i class="dot" style="background:var(--ink)"></i>Ventas</span>
+            <span><i class="dot" style="background:var(--rust)"></i>Ganancia</span>
+          </div>
+        </div>
+        <div id="svgChart"></div>
+      </div>
+
+      <div class="tableWrap">
+        <table class="grid" aria-label="Tabla mensual Ene a Dic">
+          <thead>
+            <tr>
+              <th>Mes</th>
+              <th class="num">Ingresos</th>
+              <th class="num">Costos directos</th>
+              <th class="num">Gastos</th>
+              <th class="num">Ganancia</th>
+              <th class="num">% ganancia</th>
+              <th class="num">Unidades</th>
+              <th class="num">Precio medio</th>
+              <th>Tendencia</th>
+            </tr>
+          </thead>
+          <tbody id="tblMensual"></tbody>
+        </table>
+      </div>
+
+      <div class="split2">
+        <div>
+          <h3>Desempeño por Canal</h3>
+          <div class="tableWrap">
+            <table class="grid">
+              <thead><tr><th>Canal</th><th class="num">Ingresos</th><th class="num">Ganancia</th><th class="num">%</th></tr></thead>
+              <tbody id="tblCanal"></tbody>
+            </table>
+          </div>
+        </div>
+        <div>
+          <h3>Desempeño por Categoría</h3>
+          <div class="tableWrap">
+            <table class="grid">
+              <thead><tr><th>Categoría</th><th class="num">Ingresos</th><th class="num">Ganancia</th><th class="num">%</th></tr></thead>
+              <tbody id="tblCategoria"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="split2" style="margin-top:16px">
+        <div>
+          <h3>Ganancia final del período</h3>
+          <div class="tableWrap">
+            <table class="grid">
+              <thead><tr><th>Concepto</th><th class="num">Monto CLP</th><th class="num">% Ing.</th></tr></thead>
+              <tbody id="tblPanelNeta"></tbody>
+            </table>
+          </div>
+        </div>
+        <div>
+          <h3>Por cobrar</h3>
+          <div class="tableWrap">
+            <table class="grid">
+              <thead><tr><th>Estado</th><th class="num">Monto CLP</th><th class="num">Docs.</th></tr></thead>
+              <tbody id="tblPanelCobros"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PESTAÑA 2: MOVIMIENTOS -->
+    <section id="sheet-movs" class="sheetPaper" hidden>
+      <div class="bannerInk">
+        <div>
+          <h2>Ventas registradas</h2>
+          <small id="movSub">Aparecen las ventas según los filtros del resumen.</small>
+        </div>
+        <small>Sin ventas repetidas</small>
+      </div>
+      <div class="tableWrap">
+        <table class="grid">
+          <thead>
+            <tr>
+              <th>ID</th><th>Fecha</th><th>Mes</th><th>Canal</th><th>Producto</th>
+              <th class="num">Unid.</th><th class="num">Precio</th><th class="num">Ingreso</th>
+              <th class="num">Costo dir.</th><th class="num">Gasto asign.</th><th class="num">Utilidad</th>
+            </tr>
+          </thead>
+          <tbody id="tblMovs"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- PESTAÑA 3: INVENTARIO -->
+    <section id="sheet-inv" class="sheetPaper" hidden>
+      <div class="bannerInk">
+        <div>
+          <h2>Stock y productos por reponer</h2>
+          <small>La planilla avisa cuando queda poco. Puedes cambiar las celdas azules.</small>
+        </div>
+        <button type="button" class="actBtn" id="btnResetStock">↺ Restablecer stock</button>
+      </div>
+      <div class="invSummaryBar" id="invAlertBanner"></div>
+      <div id="invAutoToast" class="toast err" hidden style="margin-bottom:12px"></div>
+      <div class="tableWrap">
+        <table class="grid">
+          <thead>
+            <tr>
+              <th>Código</th><th>Producto</th><th>Categoría</th>
+              <th class="num">Entradas</th><th class="num">Salidas</th>
+              <th class="num">Stock actual</th><th class="num">Stock mín.</th>
+              <th>Cobertura</th><th>Estado</th><th class="num">Lote</th>
+              <th class="num">Costo reposición</th><th>Qué hacer</th>
+            </tr>
+          </thead>
+          <tbody id="tblInv"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- PESTAÑA 4: SIMULADOR DE MÁRGENES Y PRECIOS -->
+    <section id="sheet-sim" class="sheetPaper" hidden>
+      <div class="bannerInk">
+        <div>
+          <h2>¿Qué pasa si cambian los costos o los precios?</h2>
+          <small>Mueve los controles y mira cuánto ganarías.</small>
+        </div>
+        <button type="button" class="actBtn" id="btnResetSim">↺ Restablecer 0%</button>
+      </div>
+
+      <div class="simControls" aria-label="Controles de sensibilidad del simulador">
+        <div class="simCard">
+          <div class="simCardHead">
+            <label for="simCostoNum">Costos de insumos (%)</label>
+            <input type="number" id="simCostoNum" min="-30" max="60" step="1" value="0">
+          </div>
+          <input type="range" id="simCostoRange" min="-30" max="60" step="1" value="0" aria-label="Variación porcentual de costos de insumos">
+          <div class="simScale"><span>-30%</span><span>Base 0%</span><span>+60%</span></div>
+        </div>
+        <div class="simCard">
+          <div class="simCardHead">
+            <label for="simPrecioNum">Precios de venta (%)</label>
+            <input type="number" id="simPrecioNum" min="-30" max="60" step="1" value="0">
+          </div>
+          <input type="range" id="simPrecioRange" min="-30" max="60" step="1" value="0" aria-label="Variación porcentual de precios de venta">
+          <div class="simScale"><span>-30%</span><span>Base 0%</span><span>+60%</span></div>
+        </div>
+        <div class="simCard">
+          <div class="simCardHead">
+            <label for="simVolNum">Volumen de ventas (%)</label>
+            <input type="number" id="simVolNum" min="-50" max="100" step="1" value="0">
+          </div>
+          <input type="range" id="simVolRange" min="-50" max="100" step="1" value="0" aria-label="Variación porcentual de volumen de ventas">
+          <div class="simScale"><span>-50%</span><span>Base 0%</span><span>+100%</span></div>
+        </div>
+      </div>
+
+      <div class="presetBar">
+        <label for="simCatFilter" style="font-size:0.82rem;font-weight:750">Categoría:</label>
+        <select id="simCatFilter" style="padding:5px 9px;border-radius:8px;border:1px solid var(--line);background:#fff;font-weight:650;font-size:0.82rem"></select>
+        <button type="button" class="presetBtn" data-costo="0" data-precio="0" data-vol="0">Base actual (0% / 0% / 0%)</button>
+        <button type="button" class="presetBtn" data-costo="15" data-precio="0" data-vol="0">Alza insumos +15%</button>
+        <button type="button" class="presetBtn" data-costo="15" data-precio="8" data-vol="0">Alza +15% y precio +8%</button>
+        <button type="button" class="presetBtn" data-costo="0" data-precio="-6" data-vol="25">Promo precio -6% / vol +25%</button>
+      </div>
+
+      <div class="simKpiGrid" id="simKpiGrid"></div>
+
+      <div class="chartCard">
+        <div class="chartHead">
+          <h3>Ganancia por categoría, antes de gastos (millones de pesos)</h3>
+          <div class="legend">
+            <span><i class="dot" style="background:var(--ink)"></i>Base actual</span>
+            <span><i class="dot" style="background:var(--rust)"></i>Simulado</span>
+          </div>
+        </div>
+        <div id="simChart"></div>
+      </div>
+
+      <h3 style="margin:0 0 8px;font-size:0.96rem">Resultado por categoría</h3>
+      <div class="tableWrap" style="margin-bottom:16px">
+        <table class="grid">
+          <thead>
+            <tr>
+              <th>Categoría</th>
+              <th class="num">Ventas actuales</th>
+              <th class="num">Ventas esperadas</th>
+              <th class="num">Ganancia antes de gastos</th>
+              <th class="num">% ganancia</th>
+              <th class="num">Gasto fijo asign.</th>
+              <th class="num">Venta mínima para no perder</th>
+              <th class="num">Unidades mínimas</th>
+            </tr>
+          </thead>
+          <tbody id="tblSimCat"></tbody>
+        </table>
+      </div>
+
+      <h3 style="margin:0 0 8px;font-size:0.96rem">Resultado por producto</h3>
+      <div class="tableWrap">
+        <table class="grid">
+          <thead>
+            <tr>
+              <th>Producto</th>
+              <th>Categoría</th>
+              <th class="num">Unidades</th>
+              <th class="num">Precio</th>
+              <th class="num">Costo</th>
+              <th class="num">Ventas esperadas</th>
+              <th class="num">Ganancia antes de gastos</th>
+              <th class="num">Margen %</th>
+              <th class="num">Unidades mínimas</th>
+              <th class="num">Venta mínima para no perder</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody id="tblSimProd"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- PESTAÑA 5: GASTOS FIJOS Y UTILIDAD NETA REAL -->
+    <section id="sheet-gf" class="sheetPaper" hidden>
+      <div class="bannerInk">
+        <div>
+          <h2>Gastos fijos y ganancia final</h2>
+          <small>Cambia arriendo, sueldos o comisiones y mira cuánto queda al final.</small>
+        </div>
+        <button type="button" class="actBtn" id="btnResetGf">↺ Restablecer gastos</button>
+      </div>
+
+      <div class="kpiGrid" id="gfKpiGrid"></div>
+
+      <div class="charthead" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <h3 style="margin:0;font-size:0.96rem">Gastos del mes</h3>
+        <button type="button" class="presetBtn" id="btnAddGf">+ Agregar partida fija</button>
+      </div>
+      <div class="tableWrap" style="margin-bottom:16px">
+        <table class="grid">
+          <thead>
+            <tr>
+              <th>ID</th><th>Partida</th><th>Categoría</th>
+              <th class="num">Monto mensual</th><th class="num">Meses</th>
+              <th class="num">Total anual CLP</th>
+            </tr>
+          </thead>
+          <tbody id="tblGfDetalle"></tbody>
+        </table>
+      </div>
+
+      <h3 style="margin:0 0 8px;font-size:0.96rem">Comisiones estimadas por canal y medio de pago</h3>
+      <div class="tableWrap" style="margin-bottom:16px">
+        <table class="grid">
+          <thead>
+            <tr>
+              <th>Canal</th><th>Medio de pago</th><th class="num">Tasa %</th>
+              <th class="num">Ingresos canal del período</th><th class="num">Comisión estimada CLP</th>
+            </tr>
+          </thead>
+          <tbody id="tblGfComisiones"></tbody>
+        </table>
+      </div>
+
+      <h3 style="margin:0 0 8px;font-size:0.96rem">De las ventas a la ganancia final</h3>
+      <div class="tableWrap">
+        <table class="grid">
+          <thead><tr><th>Concepto</th><th class="num">Monto CLP</th><th class="num">% Ingresos</th><th>Referencia</th></tr></thead>
+          <tbody id="tblGfPuente"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- PESTAÑA 6: CUENTAS POR COBRAR -->
+    <section id="sheet-cc" class="sheetPaper" hidden>
+      <div class="bannerInk">
+        <div>
+          <h2>Quién te debe y cuánto</h2>
+          <small>Puedes preparar recordatorios de pago. En esta demo no se envía ningún correo.</small>
+        </div>
+        <button type="button" class="actBtn" id="btnResetCc">↺ Restablecer cobros</button>
+      </div>
+
+      <div class="kpiGrid" id="ccKpiGrid"></div>
+
+      <div class="presetBar">
+        <label for="ccCorte" style="font-size:0.82rem;font-weight:750">Fecha corte:</label>
+        <input type="date" id="ccCorte" style="padding:4px 8px;border-radius:7px;border:1px solid var(--line);background:#fff;font-size:0.82rem">
+        <label for="ccEstadoFlt" style="font-size:0.82rem;font-weight:750">Estado:</label>
+        <select id="ccEstadoFlt" style="padding:5px 9px;border-radius:8px;border:1px solid var(--line);background:#fff;font-weight:650;font-size:0.82rem">
+          <option value="Todo">Todos</option>
+          <option value="Vencida">Vencida</option>
+          <option value="Por vencer">Por vencer</option>
+          <option value="Al día">Al día</option>
+          <option value="Pagada">Pagada</option>
+        </select>
+        <button type="button" class="actBtn rust" id="btnGenDrafts">Preparar recordatorios</button>
+      </div>
+
+      <div class="tableWrap" style="margin-bottom:16px">
+        <table class="grid compact">
+          <thead>
+            <tr>
+              <th>ID</th><th>Cliente / Contacto</th>
+              <th class="num">Monto</th><th class="num">Abono</th><th class="num">Saldo</th>
+              <th>Vencimiento</th><th>Estado</th><th>Acción</th>
+            </tr>
+          </thead>
+          <tbody id="tblCc"></tbody>
+        </table>
+      </div>
+
+      <div id="ccDraftsBox" class="chartCard" hidden>
+        <div class="chartHead">
+          <h3>Recordatorios preparados</h3>
+          <span class="badgeDemo">NO SE ENVÍAN</span>
+        </div>
+        <div id="ccDraftsList"></div>
+      </div>
+    </section>
+
+    <!-- PESTAÑA 7: REVISIÓN CSV (CUARENTENA) -->
+    <section id="sheet-rev" class="sheetPaper" hidden>
+      <div class="bannerInk" style="background:var(--rust)">
+        <div>
+          <h2>Datos por revisar</h2>
+          <small>Las ventas repetidas o con errores quedan aquí y no afectan tus resultados.</small>
+        </div>
+        <button type="button" class="actBtn" id="btnRunDirtyHere">Probar datos con errores</button>
+      </div>
+      <div class="tableWrap">
+        <table class="grid">
+          <thead>
+            <tr><th>Fecha y hora</th><th>ID origen</th><th>Motivo detectado</th><th>Contenido sanitizado</th><th>Acción sugerida</th></tr>
+          </thead>
+          <tbody id="tblRev"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- PESTAÑA 5: VISTA PREVIA CORREO SEMANAL -->
+    <section id="sheet-mail" class="sheetPaper" hidden>
+      <div class="bannerInk">
+        <div>
+          <h2>Resumen semanal por correo</h2>
+          <small>Así se vería el correo con los datos de la semana.</small>
+        </div>
+        <span class="badgeDemo">EJEMPLO</span>
+      </div>
+      <div id="mailRender"></div>
+    </section>
+
+    <!-- PESTAÑA 6: CÓDIGO APPS SCRIPT -->
+    <section id="sheet-code" class="sheetPaper" hidden>
+      <div class="bannerInk">
+        <div>
+          <h2>Motor Google Apps Script V8 incluido (Codigo.gs + PanelLateral.html)</h2>
+          <small>Permiso acotado spreadsheets.currentonly · Sin servidores externos · Costo recurrente $0 en cuenta Google.</small>
+        </div>
+      </div>
+      <p style="margin:0 0 10px;font-size:.9rem;color:var(--muted)">
+        El paquete entregable incluye <b>Bruma-Google-Sheets.xlsx</b>, <b>Plantilla-Google-Sheets.xlsx</b> (limpia para clientes),
+        <b>Codigo.gs</b>, <b>PanelLateral.html</b>, <b>CorreoResumen.html</b> y <b>appsscript.json</b>. Extracto real de <code>Codigo.gs</code>:
+      </p>
+      <pre class="codePre">/**
+ * Sistema Comercial en Google Sheets + Apps Script
+ * Perfil base: Bruma (2025) · Moneda: CLP sin IVA
+ * Compatible con motor V8 de Google Apps Script.
+ *
+ * Seguridad y principios operativos:
+ * - Alcance limitado al libro actual (spreadsheets.currentonly).
+ * - Bloqueo transaccional con LockService para evitar colisiones simultáneas.
+ * - Sanitización contra inyección de fórmulas (=, +, -, @) en textos externos / CSV.
+ * - Cuarentena automática en pestaña 'Revision' ante precios inválidos, duplicados o productos no registrados.
+ * - El resumen por correo opera en MODO BORRADOR / VISTA PREVIA por defecto; nunca envía correos sin confirmación explícita.
+ */
+'use strict';
+
+var CONFIG_BASE = {
+  "marca": "Bruma",
+  "subtitulo": "Café de especialidad",
+  "anio": 2025,
+  "moneda": "CLP",
+  "esDemo": true,
+  "correoResumen": "gerencia@bruma.ejemplo",
+  "tinta": "#183D36",
+  "acento": "#A54424",
+  "suave": "#E6F2EA"
+};
+var MESES_CORTOS = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+var MAX_FILAS_MOV = 500;
+
+function onOpen() {
+  var ui = SpreadsheetApp.getUi();
+  ui.createMenu('Registrar')
+    .addItem('Abrir panel de carga, stock y márgenes', 'abrirPanelLateral')
+    .addItem('Ir a Simulador de Márgenes', 'irASimuladorMargenes')
+    .addItem('Ir a Gastos Fijos y Utilidad Neta Real', 'irAGastosFijos')
+    .addItem('Ir a Cuentas por Cobrar', 'irACuentasCobrar')
+    .addItem('Evaluar alertas de quiebre de stock', 'evaluarAlertasStockMenu')
+    .addItem('Evaluar cuentas por cobrar', 'evaluarCuentasPorCobrarMenu')
+    .addItem('Generar borradores de recordatorio de cobro', 'generarRecordatoriosCobroMenu')
+    .addSeparator()
+    .addItem('Previsualizar resumen semanal (sin enviar)', 'previsualizarResumenSemanal')
+    .addItem('Enviar resumen semanal por correo (confirmar)', 'enviarResumenConfirmado')
+    .addSeparator()
+    .addItem('Restablecer filtros del Panel a Todo', 'restablecerFiltros')
+    .addItem('Aplicar mejoras nativas Google Sheets (Tendencia y avisos)', 'instalarMejorasGoogleSheets')
+    .addItem('Configurar / quitar envío automático lunes 08:00', 'alternarActivadorSemanal')
+    .addSeparator()
+    .addItem('Ejecutar autoprueba interna', 'ejecutarAutopruebaMenu')
+    .addToUi();
+}
+
+function escaparHtml(valor) {
+  return String(valor == null ? '' : valor)
+    .replace(/&amp;/g, '&amp;amp;')
+    .replace(/&lt;/g, '&amp;lt;')
+    .replace(/&gt;/g, '&amp;gt;')
+    .replace(/"/g, '&amp;quot;')
+    .replace(/'/g, '&amp;#39;');
+}
+
+function sanitizarCeldaTexto(valor) {
+  var txt = String(valor == null ? '' : valor).trim();
+  if (/^[=+\-@\t\r]/.test(txt)) {
+    return "'" + txt;
+  }
+  return txt;
+}
+
+function formatearCLP(monto) {
+  var n = Math.round(Number(monto) || 0);
+  var signo = n &lt; 0 ? '-' : '';
+  var abs = String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  return signo + '$' + abs;
+}
+
+function normalizarFechaISO(entrada) {
+  if (entrada instanceof Date &amp;&amp; !isNaN(entrada.getTime())) {
+    return Utilities.formatDate(entrada, 'America/Santiago', 'yyyy-MM-dd');
+  }
+  var s = String(entrada || '').trim();
+  var mIso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+  if (mIso) {
+    var mes = Number(mIso[2]), dia = Number(mIso[3]);
+    if (mes &gt;= 1 &amp;&amp; mes &lt;= 12 &amp;&amp; dia &gt;= 1 &amp;&amp; dia &lt;= 31) return s;
+  }
+  var mCl = /^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/.exec(s);
+  if (mCl) {
+    var d = Number(mCl[1]), mo = Number(mCl[2]), y = Number(mCl[3]);
+    if (mo &gt;= 1 &amp;&amp; mo &lt;= 12 &amp;&amp; d &gt;= 1 &amp;&amp; d &lt;= 31) {
+      return y + '-' + (mo &lt; 10 ? '0' + mo : mo) + '-' + (d &lt; 10 ? '0' + d : d);
+    }
+  }
+  return null;
+}
+
+function diffDiasISO_(fechaFinISO, fechaIniISO) {
+  var f1 = normalizarFechaISO(fechaFinISO);
+  var f2 = normalizarFechaISO(fechaIniISO);
+  if (!f1 || !f2) return 0;
+  var p1 = f1.split('-');
+  var p2 = f2.split('-');
+  var t1 = Date.UTC(Number(p1[0]), Number(p1[1]) - 1, Number(p1[2]));
+  var t2 = Date.UTC(Number(p2[0]), Number(p2[1]) - 1, Number(p2[2]));
+  return Math.round((t1 - t2) / 86400000);
+}
+
+function mesDesdeISO(fechaIso) {
+  var mesNum = Number(String(fechaIso).slice(5, 7));
+  return MESES_CORTOS[mesNum - 1] || 'Ene';
+}
+
+function trimestreDesdeISO(fechaIso) {
+  var mesNum = Number(String(fechaIso).slice(5, 7));
+  return 'T' + (Math.floor((mesNum - 1) / 3) + 1);
+}
+
+function abrirPanelLateral() {
+  var tpl = HtmlService.createTemplateFromFile('PanelLateral');
+  tpl.contexto = JSON.stringify(obtenerContextoFormulario());
+  var html = tpl.evaluate()
+    .setTitle(CONFIG_BASE.marca + ' · Operaciones')
+    .setWidth(360);
+  SpreadsheetApp.getUi().showSidebar(html);
+}
+
+function evaluarEstadoStock_(stockActual, stockMin) {
+  var sMin = Number(stockMin) || 0;
+  var sAct = Number(stockActual) || 0;
+  if (sMin &gt; 0 &amp;&amp; sAct &lt;= Math.round(sMin * 0.5)) return 'Crítico';
+  if (sMin &gt; 0 &amp;&amp; sAct &lt;= sMin) return 'Reposición pronto';
+  return 'OK';
+}
+
+function obtenerHojaSimulador_(ss) {
+  return ss.getSheetByName('Simulador de Márgenes') || ss.getSheetByName('Simulador_Margenes');
+}
+
+function irASimuladorMargenes() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var hojaSim = obtenerHojaSimulador_(ss);
+  if (hojaSim &amp;&amp; typeof ss.setActiveSheet === 'function') {
+    ss.setActiveSheet(hojaSim);
+  }
+}
+
+function irAGastosFijos() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var hoja = ss.getSheetByName('Gastos_Fijos');
+  if (hoja &amp;&amp; typeof ss.setActiveSheet === 'function') {
+    ss.setActiveSheet(hoja);
+  }
+}
+
+function irACuentasCobrar() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var hoja = ss.getSheetByName('Cuentas_Cobrar');
+  if (hoja &amp;&amp; typeof ss.setActiveSheet === 'function') {
+    ss.setActiveSheet(hoja);
+  }
+}
+
+function obtenerContextoFormulario() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var hojaCat = ss.getSheetByName('Catalogo');
+  var hojaPanel = ss.getSheetByName('Panel');
+  var hojaSim = obtenerHojaSimulador_(ss);
+
+  var filasProd = hojaCat ? hojaCat.getRange('A5:D16').getValues() : [];
+  var productos = [];
+  for (var i = 0; i &lt; filasProd.length; i++) {
+    var nombre = String(filasProd[i][0] || '').trim();
+    if (!nombre) continue;
+    productos.push({
+      nombre: nombre,
+      categoria: String(filasProd[i][1] || '').trim(),
+      precio: Number(filasProd[i][2]) || 0,
+      costo: Number(filasProd[i][3]) || 0
+    });
+  }
+
+  var filasCanales = hojaCat ? hojaCat.getRange('E5:E10').getValues() : [];
+  var canales = [];
+  for (var c = 0; c &lt; filasCanales.length; c++) {
+    var canal = String(filasCanales[c][0] || '').trim();
+    if (canal) canales.push(canal);
+  }
+
+  var evalStock = evaluarAlertasStock();
+  var alertasStock = evalStock.alertas;
+
+  var kpis = { ingresos: 0, utilidad: 0, margen: 0, unidades: 0 };
+  if (hojaPanel) {
+    var vals = hojaPanel.getRange('A6:H6').getValues()[0];
+    kpis = {
+      ingresos: Number(vals[0]) || 0,
+      costos: Number(vals[1]) || 0,
+      gastos: Number(vals[2]) || 0,
+      utilidad: Number(vals[3]) || 0,
+      margen: Number(vals[4]) || 0,
+      unidades: Number(vals[6]) || 0
+    };
+  }
+
+  var simParams = { varCostoPct: 0, varPrecioPct: 0, varVolumenPct: 0 };
+  if (hojaSim) {
+    var simVals = hojaSim.getRange('B4:B6').getValues();
+    simParams = {
+      varCostoPct: Math.round((Number(simVals[0][0]) || 0) * 1000) / 10,
+      varPrecioPct: Math.round((Number(simVals[1][0]) || 0) * 1000) / 10,
+      varVolumenPct: Math.round((Number(simVals[2][0]) || 0) * 1000) / 10
+    };
+  }
+
+  var empresa = hojaCat ? String(hojaCat.getRange('B20').getValue() || CONFIG_BASE.marca) : CONFIG_BASE.marca;
+  var correo = hojaCat ? String(hojaCat.getRange('B21').getValue() || CONFIG_BASE.correoResumen) : CONFIG_BASE.correoResumen;
+  var utilidadNeta = evaluarGastosFijosYUtilidadNeta();
+  var cuentasCobrar = evaluarCuentasPorCobrar();
+
+  return {
+    empresa: empresa,
+    correo: correo,
+    colores: CONFIG_BASE,
+    productos: productos,
+    canales: canales,
+    alertasStock: alertasStock,
+    resumenStock: {
+      criticos: evalStock.criticos,
+      reposicionPronto: evalStock.reposicionPronto,
+      okCount: evalStock.okCount,
+      presupuestoTotal: evalStock.presupuestoTotal
+    },
+    simParams: simParams,
+    utilidadNeta: {
+      gastosFijosAnual: utilidadNeta.gastosFijosAnual,
+      gastosFijosPeriodo: utilidadNeta.gastosFijosPeriodo,
+      totalComisiones: utilidadNeta.totalComisiones,
+      utilidadOperacional: utilidadNeta.utilidadOperacional,
+      utilidadNetaReal: utilidadNeta.utilidadNetaReal,
+      margenNetoReal: utilidadNeta.margenNetoReal
+    },
+    cuentasCobrar: {
+      fechaCorte: cuentasCobrar.fechaCorte,
+      totalPendiente: cuentasCobrar.totalPendiente,
+      totalVencido: cuentasCobrar.totalVencido,
+      totalPorVencer: cuentasCobrar.totalPorVencer,
+      totalCobrado: cuentasCobrar.totalCobrado,
+      vencidasCount: cuentasCobrar.vencidasCount,
+      porVencerCount: cuentasCobrar.porVencerCount,
+      alDiaCount: cuentasCobrar.alDiaCount,
+      pagadasCount: cuentasCobrar.pagadasCount,
+      requierenGestion: cuentasCobrar.requierenGestion
+    },
+    kpis: kpis,
+    hoy: Utilities.formatDate(new Date(), 'America/Santiago', 'yyyy-MM-dd')
+  };
+}
+
+/**
+ * Evalúa en vivo el stock de Inventario descontando ventas desde Movimientos
+ * y clasifica en: OK / Reposición pronto / Crítico.
+ */
+function evaluarAlertasStock() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var hojaInv = ss.getSheetByName('Inventario');
+  var hojaMov = ss.getSheetByName('Movimientos');
+  var hojaCat = ss.getSheetByName('Catalogo');
+
+  var salidasPorProd = {};
+  if (hojaMov &amp;&amp; hojaMov.getLastRow() &gt;= 4) {
+    var filasMov = hojaMov.getRange(4, 1, hojaMov.getLastRow() - 3, 6).getValues();
+    for (var m = 0; m &lt; filasMov.length; m++) {
+      var idM = String(filasMov[m][0] || '').trim();
+      var prodM = String(filasMov[m][4] || '').trim();
+      var uniM = Number(filasMov[m][5]) || 0;
+      if (idM &amp;&amp; prodM &amp;&amp; uniM &gt; 0) {
+        salidasPorProd[prodM] = (salidasPorProd[prodM] || 0) + uniM;
+      }
+    }
+  }
+
+  var costoPorProd = {};
+  var nombreCatPorFila = [];
+  if (hojaCat) {
+    var filasCat = hojaCat.getRange('A5:D16').getValues();
+    for (var c = 0; c &lt; filasCat.length; c++) {
+      var nomC = String(filasCat[c][0] || '').trim();
+      nombreCatPorFila.push(nomC);
+      if (nomC) costoPorProd[nomC] = Number(filasCat[c][3]) || 0;
+    }
+  }
+
+  var items = [];
+  var alertas = [];
+  var criticos = 0;
+  var reposicionPronto = 0;
+  var okCount = 0;
+  var presupuestoTotal = 0;
+
+  if (hojaInv) {
+    var filasInv = hojaInv.getRange('A4:J15').getValues();
+    for (var k = 0; k &lt; filasInv.length; k++) {
+      var prodInv = String(filasInv[k][1] || '').trim() || nombreCatPorFila[k] || '';
+      if (!prodInv) continue;
+      var entradas = Number(filasInv[k][3]) || 0;
+      var salidas = salidasPorProd[prodInv] != null ? salidasPorProd[prodInv] : (Number(filasInv[k][4]) || 0);
+      var stockActual = entradas - salidas;
+      var stockMin = Number(filasInv[k][6]) || 0;
+      var lote = Number(filasInv[k][8]) || 0;
+      var estado = evaluarEstadoStock_(stockActual, stockMin);
+      var unidadesReponer = estado === 'OK' ? 0 : Math.max(lote, stockMin - stockActual + lote);
+      var costoUnit = costoPorProd[prodInv] != null ? costoPorProd[prodInv] : 0;
+      var costoReposicion = costoUnit &gt; 0 ? unidadesReponer * costoUnit : (Number(filasInv[k][9]) || 0);
+
+      var item = {
+        sku: String(filasInv[k][0] || ''),
+        producto: prodInv,
+        categoria: String(filasInv[k][2] || ''),
+        entradas: entradas,
+        salidas: salidas,
+        stockActual: stockActual,
+        stockMin: stockMin,
+        lote: lote,
+        estado: estado,
+        quiebreTotal: stockActual &lt;= 0 &amp;&amp; stockMin &gt; 0,
+        unidadesReponer: unidadesReponer,
+        costoReposicion: costoReposicion
+      };
+      items.push(item);
+
+      if (estado === 'Crítico') {
+        criticos++;
+        presupuestoTotal += costoReposicion;
+        alertas.push(item);
+      } else if (estado === 'Reposición pronto') {
+        reposicionPronto++;
+        presupuestoTotal += costoReposicion;
+        alertas.push(item);
+      } else {
+        okCount++;
+      }
+    }
+  }
+
+  return {
+    ok: true,
+    totalAlertas: alertas.length,
+    criticos: criticos,
+    reposicionPronto: reposicionPronto,
+    okCount: okCount,
+    presupuestoTotal: presupuestoTotal,
+    alertas: alertas,
+    items: items
+  };
+}
+
+function verificarYNotificarQuiebreStock(opciones) {
+  var opts = opciones || {};
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var evalRes = evaluarAlertasStock();
+  var registrar = opts.registrarBitacora !== false;
+  var enviarReal = opts.enviarCorreo === true &amp;&amp; opts.modoBorrador === false;
+  var correoEnviado = false;
+  var modo = 'Monitoreo local (sin envío externo)';
+
+  if (registrar &amp;&amp; evalRes.totalAlertas &gt; 0) {
+    var resumenTxt = 'Críticos: ' + evalRes.criticos + ' | Reposición pronto: ' + evalRes.reposicionPronto + ' | Presupuesto: ' + formatearCLP(evalRes.presupuestoTotal);
+    var detalleAlertas = evalRes.alertas.map(function(a) { return a.producto + ' (' + a.estado + ': ' + a.stockActual + '/' + a.stockMin + ')'; }).join(', ');
+    registrarBitacora_(ss, 'Alerta automática de stock', opts.origen || 'Regla automática', resumenTxt, detalleAlertas);
+  }
+
+  if (enviarReal &amp;&amp; evalRes.criticos &gt; 0) {
+    var hojaCat = ss.getSheetByName('Catalogo');
+    var correo = hojaCat ? String(hojaCat.getRange('B21').getValue() || '').trim() : '';
+    if (CONFIG_BASE.esDemo || !correo || correo.indexOf('@') === -1 || /\.invalid$/i.test(correo)) {
+      modo = 'Bloqueado: modo demo o correo .invalid en Catalogo!B21';
+    } else {
+      var lineas = evalRes.alertas.map(function(a) {
+        return '- [' + a.estado + '] ' + a.producto + ': stock ' + a.stockActual + ' (mín. ' + a.stockMin + ') · Reponer ' + a.unidadesReponer + ' u. (' + formatearCLP(a.costoReposicion) + ')';
+      }).join('\n');
+      MailApp.sendEmail({
+        to: correo,
+        subject: '[' + CONFIG_BASE.marca + '] Alerta de quiebre de stock (' + evalRes.criticos + ' crítico(s))',
+        body: 'Se detectaron productos bajo nivel mínimo:\n\n' + lineas + '\n\nPresupuesto total sugerido: ' + formatearCLP(evalRes.presupuestoTotal)
+      });
+      correoEnviado = true;
+      modo = 'Alerta enviada a ' + correo;
+    }
+  }
+
+  return {
+    ok: true,
+    totalAlertas: evalRes.totalAlertas,
+    criticos: evalRes.criticos,
+    reposicionPronto: evalRes.reposicionPronto,
+    presupuestoTotal: evalRes.presupuestoTotal,
+    alertas: evalRes.alertas,
+    correoEnviado: correoEnviado,
+    modo: modo
+  };
+}
+
+function evaluarAlertasStockMenu() {
+  var r = verificarYNotificarQuiebreStock({ origen: 'Menú manual', registrarBitacora: true, modoBorrador: true });
+  var msg = r.totalAlertas === 0
+    ? 'Todo el inventario está en estado OK (sobre stock mínimo).'
+    : r.alertas.map(function(a) {
+        return a.estado + ' · ' + a.producto + ': ' + a.stockActual + ' / mín ' + a.stockMin + ' (reponer ' + a.unidadesReponer + ' u.)';
+      }).join('\n') + '\n\nPresupuesto total sugerido: ' + formatearCLP(r.presupuestoTotal);
+  SpreadsheetApp.getUi().alert('Alertas de stock (' + r.totalAlertas + ')', msg, SpreadsheetApp.getUi().ButtonSet.OK);
+}
+
+/**
+ * Lee Gastos_Fijos (partidas fijas editables + tasas de comisión por canal)
+ * y calcula la Utilidad Neta Real manteniendo intacta la Utilidad Operacional base del Panel.
+ */
+function evaluarGastosFijosYUtilidadNeta() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var hojaGf = ss.getSheetByName('Gastos_Fijos');
+  var hojaPanel = ss.getSheetByName('Panel');
+  var hojaMov = ss.getSheetByName('Movimientos');
+  var hojaCat = ss.getSheetByName('Catalogo');
+
+  var ingresosPanel = 0;
+  var utilidadOpBase = 0;
+  var fltPeriodo = 'Todo';
+  var fltCat = 'Todo';
+  var fltCanal = 'Todo';
+  var fltProd = 'Todo';
+
+  if (hojaPanel) {
+    var kpiVals = hojaPanel.getRange('A6:D6').getValues()[0];
+    ingresosPanel = Number(kpiVals[0]) || 0;
+    utilidadOpBase = Number(kpiVals[3]) || 0;
+    var fltVals = hojaPanel.getRange('B3:H3').getValues()[0];
+    fltPeriodo = String(fltVals[0] || 'Todo');
+    fltCat = String(fltVals[2] || 'Todo');
+    fltCanal = String(fltVals[4] || 'Todo');
+    fltProd = String(fltVals[6] || 'Todo');
+  }
+
+  var partidas = [];
+  var gastosFijosAnual = 0;
+  if (hojaGf) {
+    var filasGf = hojaGf.getRange('A4:G11').getValues();
+    for (var i = 0; i &lt; filasGf.length; i++) {
+      var partida = String(filasGf[i][1] || '').trim();
+      var montoMensual = Math.max(0, Number(filasGf[i][3]) || 0);
+      var meses = Math.max(0, Number(filasGf[i][4]) || 0);
+      if (!partida &amp;&amp; montoMensual === 0) continue;
+      var totalAnual = Math.round(montoMensual * meses);
+      gastosFijosAnual += totalAnual;
+      partidas.push({
+        id: String(filasGf[i][0] || ('GF-' + (i + 1))),
+        partida: partida || ('Partida ' + (i + 1)),
+        categoria: String(filasGf[i][2] || ''),
+        montoMensual: montoMensual,
+        meses: meses,
+        totalAnual: totalAnual,
+        notas: String(filasGf[i][6] || '')
+      });
+    }
+  }
+
+  var ingGlobal = 0;
+  var ingPorCanal = {};
+  if (hojaMov &amp;&amp; hojaMov.getLastRow() &gt;= 4) {
+    var filasMov = hojaMov.getRange(4, 1, hojaMov.getLastRow() - 3, 13).getValues();
+    for (var m = 0; m &lt; filasMov.length; m++) {
+      var idM = String(filasMov[m][0] || '').trim();
+      if (!idM) continue;
+      var canalM = String(filasMov[m][3] || '').trim();
+      var uM = Number(filasMov[m][5]) || 0;
+      var pM = Number(filasMov[m][6]) || 0;
+      var ingM = uM * pM;
+      ingGlobal += ingM;
+      var activo = filasMov[m][12] === '' || filasMov[m][12] == null ? 1 : Number(filasMov[m][12]);
+      if (activo === 1 &amp;&amp; canalM) {
+        ingPorCanal[canalM] = (ingPorCanal[canalM] || 0) + ingM;
+      }
+    }
+  }
+
+  var factorPeriodo = fltPeriodo === 'Todo' ? 1 : (/^T[1-4]$/.test(fltPeriodo) ? 0.25 : 1 / 12);
+  var sinSeg = fltCat === 'Todo' &amp;&amp; fltCanal === 'Todo' &amp;&amp; fltProd === 'Todo';
+  var segRatio = sinSeg ? 1 : (ingGlobal === 0 ? 0 : ingresosPanel / ingGlobal);
+  var gastosFijosPeriodo = Math.round(gastosFijosAnual * factorPeriodo * segRatio);
+
+  var canalesCat = [];
+  if (hojaCat) {
+    var fCan = hojaCat.getRange('E5:E10').getValues();
+    for (var c = 0; c &lt; fCan.length; c++) {
+      canalesCat.push(String(fCan[c][0] || '').trim());
+    }
+  }
+
+  var comisiones = [];
+  var totalComisiones = 0;
+  if (hojaGf) {
+    var filasCom = hojaGf.getRange('A16:G21').getValues();
+    for (var j = 0; j &lt; filasCom.length; j++) {
+      var canalNombre = String(filasCom[j][0] || '').trim() || canalesCat[j] || '';
+      if (!canalNombre) continue;
+      var medioPago = String(filasCom[j][1] || 'Estándar').trim();
+      var tasa = Math.max(0, Number(filasCom[j][2]) || 0);
+      var ingCan = ingPorCanal[canalNombre] || 0;
+      var comisionClp = Math.round(ingCan * tasa);
+      totalComisiones += comisionClp;
+      comisiones.push({
+        canal: canalNombre,
+        medioPago: medioPago,
+        tasa: tasa,
+        ingresos: ingCan,
+        comision: comisionClp
+      });
+    }
+  }
+
+  var utilidadNetaReal = utilidadOpBase - gastosFijosPeriodo - totalComisiones;
+  var margenNetoReal = ingresosPanel === 0 ? 0 : utilidadNetaReal / ingresosPanel;
+
+  return {
+    ok: true,
+    ingresos: ingresosPanel,
+    utilidadOperacional: utilidadOpBase,
+    gastosFijosAnual: gastosFijosAnual,
+    gastosFijosPeriodo: gastosFijosPeriodo,
+    totalComisiones: totalComisiones,
+    utilidadNetaReal: utilidadNetaReal,
+    margenNetoReal: margenNetoReal,
+    partidas: partidas,
+    comisiones: comisiones
+  };
+}
+
+/**
+ * Evalúa documentos en Cuentas_Cobrar y clasifica en Al día / Por vencer / Vencida / Pagada.
+ */
+function evaluarCuentasPorCobrar() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var hojaCc = ss.getSheetByName('Cuentas_Cobrar');
+  var hoy = Utilities.formatDate(new Date(), 'America/Santiago', 'yyyy-MM-dd');
+
+  var fechaCorte = hoy;
+  var ventanaDias = 7;
+  var items = [];
+
+  if (hojaCc) {
+    var corteVal = hojaCc.getRange('B2').getValue();
+    var corteNorm = normalizarFechaISO(corteVal);
+    if (corteNorm) fechaCorte = corteNorm;
+    var ventVal = Number(hojaCc.getRange('D2').getValue());
+    if (isFinite(ventVal) &amp;&amp; ventVal &gt; 0) ventanaDias = Math.round(ventVal);
+
+    var last = hojaCc.getLastRow();
+    if (last &gt;= 6) {
+      var filas = hojaCc.getRange(6, 1, last - 5, 11).getValues();
+      for (var i = 0; i &lt; filas.length; i++) {
+        var idDoc = String(filas[i][0] || '').trim();
+        if (!idDoc) continue;
+        var cliente = String(filas[i][1] || '').trim();
+        var correo = String(filas[i][2] || '').trim();
+        var monto = Math.max(0, Math.round(Number(filas[i][3]) || 0));
+        var abono = Math.max(0, Math.min(monto, Math.round(Number(filas[i][4]) || 0)));
+        var saldo = Math.max(0, monto - abono);
+        var fEmision = normalizarFechaISO(filas[i][6]) || String(filas[i][6] || '');
+        var fVenc = normalizarFechaISO(filas[i][7]) || String(filas[i][7] || '');
+        var diffVenc = fVenc ? diffDiasISO_(fechaCorte, fVenc) : 0;
+        var diasAtraso = saldo &lt;= 0 ? 0 : Math.max(0, diffVenc);
+        var diasParaVencer = fVenc ? diffDiasISO_(fVenc, fechaCorte) : 999;
+
+        var estado = 'Al día';
+        if (saldo &lt;= 0) estado = 'Pagada';
+        else if (diasAtraso &gt; 0) estado = 'Vencida';
+        else if (diasParaVencer &lt;= ventanaDias) estado = 'Por vencer';
+
+        items.push({
+          fila: 6 + i,
+          id: idDoc,
+          cliente: cliente,
+          correo: correo,
+          monto: monto,
+          abono: abono,
+          saldo: saldo,
+          fechaEmision: fEmision,
+          fechaVencimiento: fVenc,
+          diasAtraso: diasAtraso,
+          diasParaVencer: diasParaVencer,
+          estado: estado,
+          notas: String(filas[i][10] || '').trim()
+        });
+      }
+    }
+  }
+
+  var totalFacturado = 0, totalCobrado = 0, totalPendiente = 0;
+  var totalVencido = 0, totalPorVencer = 0, totalAlDia = 0;
+  var vencidasCount = 0, porVencerCount = 0, alDiaCount = 0, pagadasCount = 0;
+  var requierenGestion = [];
+
+  for (var k = 0; k &lt; items.length; k++) {
+    var it = items[k];
+    totalFacturado += it.monto;
+    totalCobrado += it.abono;
+    totalPendiente += it.saldo;
+    if (it.estado === 'Vencida') {
+      vencidasCount++;
+      totalVencido += it.saldo;
+      requierenGestion.push(it);
+    } else if (it.estado === 'Por vencer') {
+      porVencerCount++;
+      totalPorVencer += it.saldo;
+      requierenGestion.push(it);
+    } else if (it.estado === 'Al día') {
+      alDiaCount++;
+      totalAlDia += it.saldo;
+    } else {
+      pagadasCount++;
+    }
+  }
+
+  return {
+    ok: true,
+    fechaCorte: fechaCorte,
+    ventanaDias: ventanaDias,
+    totalFacturado: totalFacturado,
+    totalCobrado: totalCobrado,
+    totalPendiente: totalPendiente,
+    totalVencido: totalVencido,
+    totalPorVencer: totalPorVencer,
+    totalAlDia: totalAlDia,
+    vencidasCount: vencidasCount,
+    porVencerCount: porVencerCount,
+    alDiaCount: alDiaCount,
+    pagadasCount: pagadasCount,
+    items: items,
+    requierenGestion: requierenGestion
+  };
+}
+
+function registrarDocumentoCobro(payload) {
+  var lock = LockService.getDocumentLock();
+  lock.waitLock(10000);
+  try {
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var hojaCc = ss.getSheetByName('Cuentas_Cobrar');
+    if (!hojaCc) return { ok: false, motivo: 'No existe la pestaña Cuentas_Cobrar.' };
+
+    var p = payload || {};
+    var idDoc = sanitizarCeldaTexto(p.id || ('FAC-' + Utilities.getUuid().slice(0, 6).toUpperCase()));
+    var cliente = sanitizarCeldaTexto(p.cliente || 'Cliente sin nombre');
+    var correo = sanitizarCeldaTexto(p.correo || '');
+    var monto = Math.max(0, Math.round(Number(p.monto) || 0));
+    var abono = Math.max(0, Math.min(monto, Math.round(Number(p.abono) || 0)));
+    var fEmi = normalizarFechaISO(p.fechaEmision) || Utilities.formatDate(new Date(), 'America/Santiago', 'yyyy-MM-dd');
+    var fVenc = normalizarFechaISO(p.fechaVencimiento) || fEmi;
+    var notas = sanitizarCeldaTexto(p.notas || '');
+
+    var fila = Math.max(6, hojaCc.getLastRow() + 1);
+    var colId = hojaCc.getRange('A6:A30').getValues();
+    for (var i = 0; i &lt; colId.length; i++) {
+      if (!String(colId[i][0] || '').trim()) {
+        fila = 6 + i;
+        break;
+      }
+    }
+
+    hojaCc.getRange(fila, 1, 1, 5).setValues([[idDoc, cliente, correo, monto, abono]]);
+    hojaCc.getRange(fila, 6).setFormulas([['=IF(A' + fila + '="",0,MAX(0,D' + fila + '-E' + fila + '))']]);
+    hojaCc.getRange(fila, 7, 1, 2).setValues([[fEmi, fVenc]]);
+    hojaCc.getRange(fila, 9, 1, 2).setFormulas([[
+      '=IF(OR(A' + fila + '="",F' + fila + '&lt;=0,H' + fila + '=""),0,MAX(0,IF(ISNUMBER($B$2),$B$2,DATEVALUE($B$2))-IF(ISNUMBER(H' + fila + '),H' + fila + ',DATEVALUE(H' + fila + '))))',
+      '=IF(A' + fila + '="","",IF(F' + fila + '&lt;=0,"Pagada",IF(I' + fila + '&gt;0,"Vencida",IF(H' + fila + '="","Al día",IF((IF(ISNUMBER(H' + fila + '),H' + fila + ',DATEVALUE(H' + fila + '))-IF(ISNUMBER($B$2),$B$2,DATEVALUE($B$2)))&lt;=$D$2,"Por vencer","Al día")))))'
+    ]]);
+    hojaCc.getRange(fila, 11).setValue(notas);
+    SpreadsheetApp.flush();
+    return { ok: true, fila: fila, id: idDoc, evaluacion: evaluarCuentasPorCobrar() };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/**
+ * Genera borradores de recordatorio de cobro para documentos Vencidos y Por vencer.
+ * Opera en EJEMPLO por defecto y bloquea cualquier envío a dominios .invalid.
+ */
+function generarRecordatoriosCobro(opciones) {
+  var opts = opciones || {};
+  var enviarReal = opts.modoBorrador === false;
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var evalCc = evaluarCuentasPorCobrar();
+  var empresa = CONFIG_BASE.marca;
+  var hojaCat = ss.getSheetByName('Catalogo');
+  if (hojaCat) {
+    empresa = String(hojaCat.getRange('B20').getValue() || CONFIG_BASE.marca);
+  }
+
+  var borradores = [];
+  var enviados = 0;
+  var bloqueados = 0;
+
+  for (var i</pre>
+    </section>
+  </main>
+
+  <!-- SIDEBAR APPS SCRIPT -->
+  <aside class="sidebar" id="sidebar" aria-label="Barra lateral Google Apps Script">
+    <div class="sbHead">
+      <div>
+        <strong>Registrar</strong>
+        <small>Agrega una venta o revisa el stock</small>
+      </div>
+    </div>
+
+    <div class="sbTabs" role="tablist">
+      <button type="button" role="tab" data-sbtab="venta" aria-selected="true">Venta</button>
+      <button type="button" role="tab" data-sbtab="csv" aria-selected="false">CSV</button>
+      <button type="button" role="tab" data-sbtab="stock" aria-selected="false">Stock (<span id="sbStockCnt">0</span>)</button>
+      <button type="button" role="tab" data-sbtab="sim" aria-selected="false">Márgenes</button>
+      <button type="button" role="tab" data-sbtab="cobros" aria-selected="false">Cobros (<span id="sbCobCnt">0</span>)</button>
+    </div>
+
+    <div id="sbtab-venta" class="sbCard">
+      <label for="inFecha">Fecha de operación</label>
+      <input type="date" id="inFecha" value="2025-12-28">
+      <div class="row2">
+        <div>
+          <label for="inCanal">Canal</label>
+          <select id="inCanal"></select>
+        </div>
+        <div>
+          <label for="inId">ID (opcional)</label>
+          <input type="text" id="inId" placeholder="Auto">
+        </div>
+      </div>
+      <label for="inProd">Producto</label>
+      <select id="inProd"></select>
+      <div class="row2">
+        <div>
+          <label for="inUni">Unidades</label>
+          <input type="number" id="inUni" min="1" step="1" value="5">
+        </div>
+        <div>
+          <label for="inPrecio">Precio unit. CLP</label>
+          <input type="number" id="inPrecio" step="100">
+        </div>
+      </div>
+      <button type="button" class="sbBtn" id="btnAddMov">Guardar venta</button>
+      <button type="button" class="sbBtn alt" id="btnTestDup">Probar una venta repetida</button>
+      <div id="msgSidebar" class="toast" hidden role="status"></div>
+    </div>
+
+    <div id="sbtab-csv" class="sbCard" hidden>
+      <label for="inCsv">Datos de prueba</label>
+      <textarea id="inCsv"></textarea>
+      <button type="button" class="sbBtn" id="btnImportCsv">Agregar datos de prueba</button>
+      <div id="msgCsvSb" class="toast" hidden role="status"></div>
+    </div>
+
+    <div id="sbtab-stock" class="sbCard" hidden>
+      <div id="sbAlertList"></div>
+      <button type="button" class="sbBtn alt" id="btnGoInvTab">Ver stock</button>
+    </div>
+
+    <div id="sbtab-sim" class="sbCard" hidden>
+      <div class="row2">
+        <div>
+          <label for="sbSimCosto">Costos (%)</label>
+          <input type="number" id="sbSimCosto" step="1" value="0">
+        </div>
+        <div>
+          <label for="sbSimPrecio">Precio (%)</label>
+          <input type="number" id="sbSimPrecio" step="1" value="0">
+        </div>
+      </div>
+      <label for="sbSimVol">Volumen (%)</label>
+      <input type="number" id="sbSimVol" step="1" value="0">
+      <button type="button" class="sbBtn" id="btnSbApplySim">Ver resultado</button>
+      <div id="sbSimSummary" style="margin-top:9px;font-size:0.8rem"></div>
+    </div>
+
+    <div id="sbtab-cobros" class="sbCard" hidden>
+      <div id="sbCobrosList"></div>
+      <button type="button" class="sbBtn" id="btnSbCobrosDrafts">Preparar recordatorios</button>
+      <button type="button" class="sbBtn alt" id="btnGoCcTab">Ver por cobrar</button>
+    </div>
+  </aside>
+</div>
+
+<footer class="demoFoot">
+  <span>Muestra interactiva de <b>Diego Ulloa</b> · Funciona sin conexión ni acceso a cuentas privadas.</span>
+  <span>Empresa y cifras 100 % ficticias · Moneda CLP sin IVA.</span>
+</footer>
+
+<script>
+'use strict';
+const BASE = {"marca":"Bruma","subtitulo":"Café de especialidad","anio":2025,"esDemo":true,"rotuloDemo":"DEMO FICTICIA · DATOS SIMULADOS","correoResumen":"gerencia@bruma.ejemplo","colores":{"tinta":"#183D36","acento":"#A54424","suave":"#E6F2EA","crema":"#FCF9F1","editableFondo":"#EAF4FF","editableTexto":"#144DA2","filtroFondo":"#FFDFAC","filtroTexto":"#17499B"},"canales":["Local","Tienda Web","Convenios"],"categorias":["Granos","Barra","Accesorios"],"productos":[{"sku":"BRU-GR-01","nombre":"Andes 250 g","categoria":"Granos","precio":11900,"costo":6400,"entradas":2550,"stockMin":80,"lote":120},{"sku":"BRU-GR-02","nombre":"Bosque 250 g","categoria":"Granos","precio":13500,"costo":7500,"entradas":1920,"stockMin":65,"lote":100},{"sku":"BRU-BA-01","nombre":"Espresso","categoria":"Barra","precio":2200,"costo":600,"entradas":6500,"stockMin":220,"lote":400},{"sku":"BRU-BA-02","nombre":"Latte","categoria":"Barra","precio":3400,"costo":1350,"entradas":8100,"stockMin":260,"lote":500},{"sku":"BRU-AC-01","nombre":"Filtro V60","categoria":"Accesorios","precio":19900,"costo":12300,"entradas":420,"stockMin":18,"lote":24},{"sku":"BRU-AC-02","nombre":"Prensa","categoria":"Accesorios","precio":26900,"costo":17500,"entradas":235,"stockMin":12,"lote":18}],"gastosMensuales":[{"mes":"Ene","gasto":910000,"meta":7800000},{"mes":"Feb","gasto":927000,"meta":8040000},{"mes":"Mar","gasto":944000,"meta":8280000},{"mes":"Abr","gasto":961000,"meta":8520000},{"mes":"May","gasto":978000,"meta":8760000},{"mes":"Jun","gasto":995000,"meta":9000000},{"mes":"Jul","gasto":1012000,"meta":9240000},{"mes":"Ago","gasto":1029000,"meta":9480000},{"mes":"Sep","gasto":1046000,"meta":9720000},{"mes":"Oct","gasto":1063000,"meta":9960000},{"mes":"Nov","gasto":1080000,"meta":10200000},{"mes":"Dic","gasto":1427000,"meta":12340000}],"gastosFijosDetalle":[{"id":"GF-01","partida":"Arriendo local y bodega","categoria":"Infraestructura","montoMensual":650000,"meses":12,"notas":"Complemento sobre gastos comunes base"},{"id":"GF-02","partida":"Sueldos y leyes sociales","categoria":"Personal","montoMensual":850000,"meses":12,"notas":"Equipo barra, tostado y despacho"},{"id":"GF-03","partida":"Servicios básicos (luz, agua, fibra)","categoria":"Operación","montoMensual":115000,"meses":12,"notas":"Suministros operativos mensuales"},{"id":"GF-04","partida":"Software POS, contabilidad y marketing","categoria":"Software / Marketing","montoMensual":95000,"meses":12,"notas":"POS, facturación electrónica y pauta"}],"comisionesCanal":[{"canal":"Local","medioPago":"Transbank POS (Débito/Crédito)","tasa":0.018,"notas":"Tasa promedio ponderada POS"},{"canal":"Tienda Web","medioPago":"MercadoPago / Webpay","tasa":0.034,"notas":"Pasarela e-commerce"},{"canal":"Convenios","medioPago":"Transferencia / Factura","tasa":0,"notas":"Pago directo sin comisión tarjeta"}],"fechaCorteCobros":"2025-12-20","cuentasPorCobrar":[{"id":"FAC-2025-101","cliente":"Estudio Norte Ltda.","correo":"pagos@estudionorte.ejemplo","monto":1480000,"abono":0,"fechaEmision":"2025-10-25","fechaVencimiento":"2025-11-24","notas":"Convenio granos oficina (30 días)"},{"id":"FAC-2025-102","cliente":"Clínica Cordillera Spa","correo":"finanzas@clinicacordillera.ejemplo","monto":2150000,"abono":650000,"fechaEmision":"2025-11-05","fechaVencimiento":"2025-12-05","notas":"Abono parcial recibido; saldo pendiente"},{"id":"FAC-2025-103","cliente":"Cowork Providencia","correo":"administracion@coworkprov.ejemplo","monto":890000,"abono":0,"fechaEmision":"2025-11-24","fechaVencimiento":"2025-12-24","notas":"Vence esta semana"},{"id":"FAC-2025-104","cliente":"Hotel Mirador Sur","correo":"cuentas@hotelmirador.ejemplo","monto":1120000,"abono":0,"fechaEmision":"2025-12-08","fechaVencimiento":"2026-01-07","notas":"Facturación diciembre vigente"},{"id":"FAC-2025-105","cliente":"Agencia Trazo","correo":"tesoreria@agenciatrazo.ejemplo","monto":760000,"abono":760000,"fechaEmision":"2025-11-01","fechaVencimiento":"2025-12-01","notas":"Pagada por transferencia"},{"id":"FAC-2025-106","cliente":"Oficina Austral Ltda.","correo":"contabilidad@oficinaaustral.ejemplo","monto":540000,"abono":0,"fechaEmision":"2025-11-26","fechaVencimiento":"2025-12-26","notas":"Por vencer en 6 días"}],"movimientos":[{"id":"BRU-202501-001","fecha":"2025-01-04","mes":"Ene","canal":"Local","producto":"Andes 250 g","categoria":"Granos","unidades":62,"precio":11900,"costo":6400},{"id":"BRU-202501-002","fecha":"2025-01-13","mes":"Ene","canal":"Tienda Web","producto":"Andes 250 g","categoria":"Granos","unidades":48,"precio":11900,"costo":6400},{"id":"BRU-202501-003","fecha":"2025-01-22","mes":"Ene","canal":"Convenios","producto":"Andes 250 g","categoria":"Granos","unidades":24,"precio":11900,"costo":6400},{"id":"BRU-202501-004","fecha":"2025-01-05","mes":"Ene","canal":"Local","producto":"Bosque 250 g","categoria":"Granos","unidades":48,"precio":13500,"costo":7500},{"id":"BRU-202501-005","fecha":"2025-01-14","mes":"Ene","canal":"Tienda Web","producto":"Bosque 250 g","categoria":"Granos","unidades":38,"precio":13500,"costo":7500},{"id":"BRU-202501-006","fecha":"2025-01-23","mes":"Ene","canal":"Convenios","producto":"Bosque 250 g","categoria":"Granos","unidades":19,"precio":13500,"costo":7500},{"id":"BRU-202501-007","fecha":"2025-01-06","mes":"Ene","canal":"Local","producto":"Espresso","categoria":"Barra","unidades":308,"precio":2200,"costo":600},{"id":"BRU-202501-008","fecha":"2025-01-15","mes":"Ene","canal":"Tienda Web","producto":"Espresso","categoria":"Barra","unidades":32,"precio":2200,"costo":600},{"id":"BRU-202501-009","fecha":"2025-01-24","mes":"Ene","canal":"Convenios","producto":"Espresso","categoria":"Barra","unidades":55,"precio":2200,"costo":600},{"id":"BRU-202501-010","fecha":"2025-01-07","mes":"Ene","canal":"Local","producto":"Latte","categoria":"Barra","unidades":347,"precio":3400,"costo":1350},{"id":"BRU-202501-011","fecha":"2025-01-16","mes":"Ene","canal":"Tienda Web","producto":"Latte","categoria":"Barra","unidades":36,"precio":3400,"costo":1350},{"id":"BRU-202501-012","fecha":"2025-01-25","mes":"Ene","canal":"Convenios","producto":"Latte","categoria":"Barra","unidades":62,"precio":3400,"costo":1350},{"id":"BRU-202501-013","fecha":"2025-01-04","mes":"Ene","canal":"Local","producto":"Filtro V60","categoria":"Accesorios","unidades":11,"precio":19900,"costo":12300},{"id":"BRU-202501-014","fecha":"2025-01-13","mes":"Ene","canal":"Tienda Web","producto":"Filtro V60","categoria":"Accesorios","unidades":11,"precio":19900,"costo":12300},{"id":"BRU-202501-015","fecha":"2025-01-22","mes":"Ene","canal":"Convenios","producto":"Filtro V60","categoria":"Accesorios","unidades":3,"precio":19900,"costo":12300},{"id":"BRU-202501-016","fecha":"2025-01-05","mes":"Ene","canal":"Local","producto":"Prensa","categoria":"Accesorios","unidades":6,"precio":26900,"costo":17500},{"id":"BRU-202501-017","fecha":"2025-01-14","mes":"Ene","canal":"Tienda Web","producto":"Prensa","categoria":"Accesorios","unidades":7,"precio":26900,"costo":17500},{"id":"BRU-202501-018","fecha":"2025-01-23","mes":"Ene","canal":"Convenios","producto":"Prensa","categoria":"Accesorios","unidades":2,"precio":26900,"costo":17500},{"id":"BRU-202502-019","fecha":"2025-02-04","mes":"Feb","canal":"Local","producto":"Andes 250 g","categoria":"Granos","unidades":67,"precio":11900,"costo":6400},{"id":"BRU-202502-020","fecha":"2025-02-13","mes":"Feb","canal":"Tienda Web","producto":"Andes 250 g","categoria":"Granos","unidades":53,"precio":11900,"costo":6400},{"id":"BRU-202502-021","fecha":"2025-02-22","mes":"Feb","canal":"Convenios","producto":"Andes 250 g","categoria":"Granos","unidades":26,"precio":11900,"costo":6400},{"id":"BRU-202502-022","fecha":"2025-02-05","mes":"Feb","canal":"Local","producto":"Bosque 250 g","categoria":"Granos","unidades":44,"precio":13500,"costo":7500},{"id":"BRU-202502-023","fecha":"2025-02-14","mes":"Feb","canal":"Tienda Web","producto":"Bosque 250 g","categoria":"Granos","unidades":35,"precio":13500,"costo":7500},{"id":"BRU-202502-024","fecha":"2025-02-23","mes":"Feb","canal":"Convenios","producto":"Bosque 250 g","categoria":"Granos","unidades":17,"precio":13500,"costo":7500},{"id":"BRU-202502-025","fecha":"2025-02-06","mes":"Feb","canal":"Local","producto":"Espresso","categoria":"Barra","unidades":283,"precio":2200,"costo":600},{"id":"BRU-202502-026","fecha":"2025-02-15","mes":"Feb","canal":"Tienda Web","producto":"Espresso","categoria":"Barra","unidades":29,"precio":2200,"costo":600},{"id":"BRU-202502-027","fecha":"2025-02-24","mes":"Feb","canal":"Convenios","producto":"Espresso","categoria":"Barra","unidades":51,"precio":2200,"costo":600},{"id":"BRU-202502-028","fecha":"2025-02-07","mes":"Feb","canal":"Local","producto":"Latte","categoria":"Barra","unidades":377,"precio":3400,"costo":1350},{"id":"BRU-202502-029","fecha":"2025-02-16","mes":"Feb","canal":"Tienda Web","producto":"Latte","categoria":"Barra","unidades":39,"precio":3400,"costo":1350},{"id":"BRU-202502-030","fecha":"2025-02-25","mes":"Feb","canal":"Convenios","producto":"Latte","categoria":"Barra","unidades":67,"precio":3400,"costo":1350},{"id":"BRU-202502-031","fecha":"2025-02-04","mes":"Feb","canal":"Local","producto":"Filtro V60","categoria":"Accesorios","unidades":10,"precio":19900,"costo":12300},{"id":"BRU-202502-032","fecha":"2025-02-13","mes":"Feb","canal":"Tienda Web","producto":"Filtro V60","categoria":"Accesorios","unidades":10,"precio":19900,"costo":12300},{"id":"BRU-202502-033","fecha":"2025-02-22","mes":"Feb","canal":"Convenios","producto":"Filtro V60","categoria":"Accesorios","unidades":3,"precio":19900,"costo":12300},{"id":"BRU-202502-034","fecha":"2025-02-05","mes":"Feb","canal":"Local","producto":"Prensa","categoria":"Accesorios","unidades":6,"precio":26900,"costo":17500},{"id":"BRU-202502-035","fecha":"2025-02-14","mes":"Feb","canal":"Tienda Web","producto":"Prensa","categoria":"Accesorios","unidades":6,"precio":26900,"costo":17500},{"id":"BRU-202502-036","fecha":"2025-02-23","mes":"Feb","canal":"Convenios","producto":"Prensa","categoria":"Accesorios","unidades":2,"precio":26900,"costo":17500},{"id":"BRU-202503-037","fecha":"2025-03-04","mes":"Mar","canal":"Local","producto":"Andes 250 g","categoria":"Granos","unidades":80,"precio":11900,"costo":6400},{"id":"BRU-202503-038","fecha":"2025-03-13","mes":"Mar","canal":"Tienda Web","producto":"Andes 250 g","categoria":"Granos","unidades":63,"precio":11900,"costo":6400},{"id":"BRU-202503-039","fecha":"2025-03-22","mes":"Mar","canal":"Convenios","producto":"Andes 250 g","categoria":"Granos","unidades":31,"precio":11900,"costo":6400},{"id":"BRU-202503-040","fecha":"2025-03-05","mes":"Mar","canal":"Local","producto":"Bosque 250 g","categoria":"Granos","unidades":63,"precio":13500,"costo":7500},{"id":"BRU-202503-041","fecha":"2025-03-14","mes":"Mar","canal":"Tienda Web","producto":"Bosque 250 g","categoria":"Granos","unidades":49,"precio":13500,"costo":7500},{"id":"BRU-202503-042","fecha":"2025-03-23","mes":"Mar","canal":"Convenios","producto":"Bosque 250 g","categoria":"Granos","unidades":24,"precio":13500,"costo":7500},{"id":"BRU-202503-043","fecha":"2025-03-06","mes":"Mar","canal":"Local","producto":"Espresso","categoria":"Barra","unidades":337,"precio":2200,"costo":600},{"id":"BRU-202503-044","fecha":"2025-03-15","mes":"Mar","canal":"Tienda Web","producto":"Espresso","categoria":"Barra","unidades":35,"precio":2200,"costo":600},{"id":"BRU-202503-045","fecha":"2025-03-24","mes":"Mar","canal":"Convenios","producto":"Espresso","categoria":"Barra","unidades":60,"precio":2200,"costo":600},{"id":"BRU-202503-046","fecha":"2025-03-07","mes":"Mar","canal":"Local","producto":"Latte","categoria":"Barra","unidades":450,"precio":3400,"costo":1350},{"id":"BRU-202503-047","fecha":"2025-03-16","mes":"Mar","canal":"Tienda Web","producto":"Latte","categoria":"Barra","unidades":46,"precio":3400,"costo":1350},{"id":"BRU-202503-048","fecha":"2025-03-25","mes":"Mar","canal":"Convenios","producto":"Latte","categoria":"Barra","unidades":81,"precio":3400,"costo":1350},{"id":"BRU-202503-049","fecha":"2025-03-04","mes":"Mar","canal":"Local","producto":"Filtro V60","categoria":"Accesorios","unidades":13,"precio":19900,"costo":12300},{"id":"BRU-202503-050","fecha":"2025-03-13","mes":"Mar","canal":"Tienda Web","producto":"Filtro V60","categoria":"Accesorios","unidades":14,"precio":19900,"costo":12300},{"id":"BRU-202503-051","fecha":"2025-03-22","mes":"Mar","canal":"Convenios","producto":"Filtro V60","categoria":"Accesorios","unidades":5,"precio":19900,"costo":12300},{"id":"BRU-202503-052","fecha":"2025-03-05","mes":"Mar","canal":"Local","producto":"Prensa","categoria":"Accesorios","unidades":7,"precio":26900,"costo":17500},{"id":"BRU-202503-053","fecha":"2025-03-14","mes":"Mar","canal":"Tienda Web","producto":"Prensa","categoria":"Accesorios","unidades":7,"precio":26900,"costo":17500},{"id":"BRU-202503-054","fecha":"2025-03-23","mes":"Mar","canal":"Convenios","producto":"Prensa","categoria":"Accesorios","unidades":2,"precio":26900,"costo":17500},{"id":"BRU-202504-055","fecha":"2025-04-04","mes":"Abr","canal":"Local","producto":"Andes 250 g","categoria":"Granos","unidades":78,"precio":11900,"costo":6400},{"id":"BRU-202504-056","fecha":"2025-04-13","mes":"Abr","canal":"Tienda Web","producto":"Andes 250 g","categoria":"Granos","unidades":61,"precio":11900,"costo":6400},{"id":"BRU-202504-057","fecha":"2025-04-22","mes":"Abr","canal":"Convenios","producto":"Andes 250 g","categoria":"Granos","unidades":31,"precio":11900,"costo":6400},{"id":"BRU-202504-058","fecha":"2025-04-05","mes":"Abr","canal":"Local","producto":"Bosque 250 g","categoria":"Granos","unidades":61,"precio":13500,"costo":7500},{"id":"BRU-202504-059","fecha":"2025-04-14","mes":"Abr","canal":"Tienda Web","producto":"Bosque 250 g","categoria":"Granos","unidades":48,"precio":13500,"costo":7500},{"id":"BRU-202504-060","fecha":"2025-04-23","mes":"Abr","canal":"Convenios","producto":"Bosque 250 g","categoria":"Granos","unidades":23,"precio":13500,"costo":7500},{"id":"BRU-202504-061","fecha":"2025-04-06","mes":"Abr","canal":"Local","producto":"Espresso","categoria":"Barra","unidades":328,"precio":2200,"costo":600},{"id":"BRU-202504-062","fecha":"2025-04-15","mes":"Abr","canal":"Tienda Web","producto":"Espresso","categoria":"Barra","unidades":34,"precio":2200,"costo":600},{"id":"BRU-202504-063","fecha":"2025-04-24","mes":"Abr","canal":"Convenios","producto":"Espresso","categoria":"Barra","unidades":58,"precio":2200,"costo":600},{"id":"BRU-202504-064","fecha":"2025-04-07","mes":"Abr","canal":"Local","producto":"Latte","categoria":"Barra","unidades":438,"precio":3400,"costo":1350},{"id":"BRU-202504-065","fecha":"2025-04-16","mes":"Abr","canal":"Tienda Web","producto":"Latte","categoria":"Barra","unidades":45,"precio":3400,"costo":1350},{"id":"BRU-202504-066","fecha":"2025-04-25","mes":"Abr","canal":"Convenios","producto":"Latte","categoria":"Barra","unidades":79,"precio":3400,"costo":1350},{"id":"BRU-202504-067","fecha":"2025-04-04","mes":"Abr","canal":"Local","producto":"Filtro V60","categoria":"Accesorios","unidades":13,"precio":19900,"costo":12300},{"id":"BRU-202504-068","fecha":"2025-04-13","mes":"Abr","canal":"Tienda Web","producto":"Filtro V60","categoria":"Accesorios","unidades":14,"precio":19900,"costo":12300},{"id":"BRU-202504-069","fecha":"2025-04-22","mes":"Abr","canal":"Convenios","producto":"Filtro V60","categoria":"Accesorios","unidades":4,"precio":19900,"costo":12300},{"id":"BRU-202504-070","fecha":"2025-04-05","mes":"Abr","canal":"Local","producto":"Prensa","categoria":"Accesorios","unidades":7,"precio":26900,"costo":17500},{"id":"BRU-202504-071","fecha":"2025-04-14","mes":"Abr","canal":"Tienda Web","producto":"Prensa","categoria":"Accesorios","unidades":7,"precio":26900,"costo":17500},{"id":"BRU-202504-072","fecha":"2025-04-23","mes":"Abr","canal":"Convenios","producto":"Prensa","categoria":"Accesorios","unidades":2,"precio":26900,"costo":17500},{"id":"BRU-202505-073","fecha":"2025-05-04","mes":"May","canal":"Local","producto":"Andes 250 g","categoria":"Granos","unidades":84,"precio":11900,"costo":6400},{"id":"BRU-202505-074","fecha":"2025-05-13","mes":"May","canal":"Tienda Web","producto":"Andes 250 g","categoria":"Granos","unidades":66,"precio":11900,"costo":6400},{"id":"BRU-202505-075","fecha":"2025-05-22","mes":"May","canal":"Convenios","producto":"Andes 250 g","categoria":"Granos","unidades":33,"precio":11900,"costo":6400},{"id":"BRU-202505-076","fecha":"2025-05-05","mes":"May","canal":"Local","producto":"Bosque 250 g","categoria":"Granos","unidades":66,"precio":13500,"costo":7500},{"id":"BRU-202505-077","fecha":"2025-05-14","mes":"May","canal":"Tienda Web","producto":"Bosque 250 g","categoria":"Granos","unidades":51,"precio":13500,"costo":7500},{"id":"BRU-202505-078","fecha":"2025-05-23","mes":"May","canal":"Convenios","producto":"Bosque 250 g","categoria":"Granos","unidades":26,"precio":13500,"costo":7500},{"id":"BRU-202505-079","fecha":"2025-05-06","mes":"May","canal":"Local","producto":"Espresso","categoria":"Barra","unidades":418,"precio":2200,"costo":600},{"id":"BRU-202505-080","fecha":"2025-05-15","mes":"May","canal":"Tienda Web","producto":"Espresso","categoria":"Barra","unidades":43,"precio":2200,"costo":600},{"id":"BRU-202505-081","fecha":"2025-05-24","mes":"May","canal":"Convenios","producto":"Espresso","categoria":"Barra","unidades":75,"precio":2200,"costo":600},{"id":"BRU-202505-082","fecha":"2025-05-07","mes":"May","canal":"Local","producto":"Latte","categoria":"Barra","unidades":472,"precio":3400,"costo":1350},{"id":"BRU-202505-083","fecha":"2025-05-16","mes":"May","canal":"Tienda Web","producto":"Latte","categoria":"Barra","unidades":48,"precio":3400,"costo":1350},{"id":"BRU-202505-084","fecha":"2025-05-25","mes":"May","canal":"Convenios","producto":"Latte","categoria":"Barra","unidades":85,"precio":3400,"costo":1350},{"id":"BRU-202505-085","fecha":"2025-05-04","mes":"May","canal":"Local","producto":"Filtro V60","categoria":"Accesorios","unidades":14,"precio":19900,"costo":12300},{"id":"BRU-202505-086","fecha":"2025-05-13","mes":"May","canal":"Tienda Web","producto":"Filtro V60","categoria":"Accesorios","unidades":15,"precio":19900,"costo":12300},{"id":"BRU-202505-087","fecha":"2025-05-22","mes":"May","canal":"Convenios","producto":"Filtro V60","categoria":"Accesorios","unidades":5,"precio":19900,"costo":12300},{"id":"BRU-202505-088","fecha":"2025-05-05","mes":"May","canal":"Local","producto":"Prensa","categoria":"Accesorios","unidades":8,"precio":26900,"costo":17500},{"id":"BRU-202505-089","fecha":"2025-05-14","mes":"May","canal":"Tienda Web","producto":"Prensa","categoria":"Accesorios","unidades":9,"precio":26900,"costo":17500},{"id":"BRU-202505-090","fecha":"2025-05-23","mes":"May","canal":"Convenios","producto":"Prensa","categoria":"Accesorios","unidades":3,"precio":26900,"costo":17500},{"id":"BRU-202506-091","fecha":"2025-06-04","mes":"Jun","canal":"Local","producto":"Andes 250 g","categoria":"Granos","unidades":106,"precio":11900,"costo":6400},{"id":"BRU-202506-092","fecha":"2025-06-13","mes":"Jun","canal":"Tienda Web","producto":"Andes 250 g","categoria":"Granos","unidades":83,"precio":11900,"costo":6400},{"id":"BRU-202506-093","fecha":"2025-06-22","mes":"Jun","canal":"Convenios","producto":"Andes 250 g","categoria":"Granos","unidades":41,"precio":11900,"costo":6400},{"id":"BRU-202506-094","fecha":"2025-06-05","mes":"Jun","canal":"Local","producto":"Bosque 250 g","categoria":"Granos","unidades":70,"precio":13500,"costo":7500},{"id":"BRU-202506-095","fecha":"2025-06-14","mes":"Jun","canal":"Tienda Web","producto":"Bosque 250 g","categoria":"Granos","unidades":55,"precio":13500,"costo":7500},{"id":"BRU-202506-096","fecha":"2025-06-23","mes":"Jun","canal":"Convenios","producto":"Bosque 250 g","categoria":"Granos","unidades":27,"precio":13500,"costo":7500},{"id":"BRU-202506-097","fecha":"2025-06-06","mes":"Jun","canal":"Local","producto":"Espresso","categoria":"Barra","unidades":447,"precio":2200,"costo":600},{"id":"BRU-202506-098","fecha":"2025-06-15","mes":"Jun","canal":"Tienda Web","producto":"Espresso","categoria":"Barra","unidades":46,"precio":2200,"costo":600},{"id":"BRU-202506-099","fecha":"2025-06-24","mes":"Jun","canal":"Convenios","producto":"Espresso","categoria":"Barra","unidades":80,"precio":2200,"costo":600},{"id":"BRU-202506-100","fecha":"2025-06-07","mes":"Jun","canal":"Local","producto":"Latte","categoria":"Barra","unidades":594,"precio":3400,"costo":1350},{"id":"BRU-202506-101","fecha":"2025-06-16","mes":"Jun","canal":"Tienda Web","producto":"Latte","categoria":"Barra","unidades":61,"precio":3400,"costo":1350},{"id":"BRU-202506-102","fecha":"2025-06-25","mes":"Jun","canal":"Convenios","producto":"Latte","categoria":"Barra","unidades":107,"precio":3400,"costo":1350},{"id":"BRU-202506-103","fecha":"2025-06-04","mes":"Jun","canal":"Local","producto":"Filtro V60","categoria":"Accesorios","unidades":15,"precio":19900,"costo":12300},{"id":"BRU-202506-104","fecha":"2025-06-13","mes":"Jun","canal":"Tienda Web","producto":"Filtro V60","categoria":"Accesorios","unidades":16,"precio":19900,"costo":12300},{"id":"BRU-202506-105","fecha":"2025-06-22","mes":"Jun","canal":"Convenios","producto":"Filtro V60","categoria":"Accesorios","unidades":5,"precio":19900,"costo":12300},{"id":"BRU-202506-106","fecha":"2025-06-05","mes":"Jun","canal":"Local","producto":"Prensa","categoria":"Accesorios","unidades":9,"precio":26900,"costo":17500},{"id":"BRU-202506-107","fecha":"2025-06-14","mes":"Jun","canal":"Tienda Web","producto":"Prensa","categoria":"Accesorios","unidades":10,"precio":26900,"costo":17500},{"id":"BRU-202506-108","fecha":"2025-06-23","mes":"Jun","canal":"Convenios","producto":"Prensa","categoria":"Accesorios","unidades":3,"precio":26900,"costo":17500},{"id":"BRU-202507-109","fecha":"2025-07-04","mes":"Jul","canal":"Local","producto":"Andes 250 g","categoria":"Granos","unidades":105,"precio":11900,"costo":6400},{"id":"BRU-202507-110","fecha":"2025-07-13","mes":"Jul","canal":"Tienda Web","producto":"Andes 250 g","categoria":"Granos","unidades":82,"precio":11900,"costo":6400},{"id":"BRU-202507-111","fecha":"2025-07-22","mes":"Jul","canal":"Convenios","producto":"Andes 250 g","categoria":"Granos","unidades":42,"precio":11900,"costo":6400},{"id":"BRU-202507-112","fecha":"2025-07-05","mes":"Jul","canal":"Local","producto":"Bosque 250 g","categoria":"Granos","unidades":69,"precio":13500,"costo":7500},{"id":"BRU-202507-113","fecha":"2025-07-14","mes":"Jul","canal":"Tienda Web","producto":"Bosque 250 g","categoria":"Granos","unidades":54,"precio":13500,"costo":7500},{"id":"BRU-202507-114","fecha":"2025-07-23","mes":"Jul","canal":"Convenios","producto":"Bosque 250 g","categoria":"Granos","unidades":28,"precio":13500,"costo":7500},{"id":"BRU-202507-115","fecha":"2025-07-06","mes":"Jul","canal":"Local","producto":"Espresso","categoria":"Barra","unidades":445,"precio":2200,"costo":600},{"id":"BRU-202507-116","fecha":"2025-07-15","mes":"Jul","canal":"Tienda Web","producto":"Espresso","categoria":"Barra","unidades":46,"precio":2200,"costo":600},{"id":"BRU-202507-117","fecha":"2025-07-24","mes":"Jul","canal":"Convenios","producto":"Espresso","categoria":"Barra","unidades":79,"precio":2200,"costo":600},{"id":"BRU-202507-118","fecha":"2025-07-07","mes":"Jul","canal":"Local","producto":"Latte","categoria":"Barra","unidades":593,"precio":3400,"costo":1350},{"id":"BRU-202507-119","fecha":"2025-07-16","mes":"Jul","canal":"Tienda Web","producto":"Latte","categoria":"Barra","unidades":61,"precio":3400,"costo":1350},{"id":"BRU-202507-120","fecha":"2025-07-25","mes":"Jul","canal":"Convenios","producto":"Latte","categoria":"Barra","unidades":106,"precio":3400,"costo":1350},{"id":"BRU-202507-121","fecha":"2025-07-04","mes":"Jul","canal":"Local","producto":"Filtro V60","categoria":"Accesorios","unidades":15,"precio":19900,"costo":12300},{"id":"BRU-202507-122","fecha":"2025-07-13","mes":"Jul","canal":"Tienda Web","producto":"Filtro V60","categoria":"Accesorios","unidades":16,"precio":19900,"costo":12300},{"id":"BRU-202507-123","fecha":"2025-07-22","mes":"Jul","canal":"Convenios","producto":"Filtro V60","categoria":"Accesorios","unidades":5,"precio":19900,"costo":12300},{"id":"BRU-202507-124","fecha":"2025-07-05","mes":"Jul","canal":"Local","producto":"Prensa","categoria":"Accesorios","unidades":9,"precio":26900,"costo":17500},{"id":"BRU-202507-125","fecha":"2025-07-14","mes":"Jul","canal":"Tienda Web","producto":"Prensa","categoria":"Accesorios","unidades":10,"precio":26900,"costo":17500},{"id":"BRU-202507-126","fecha":"2025-07-23","mes":"Jul","canal":"Convenios","producto":"Prensa","categoria":"Accesorios","unidades":3,"precio":26900,"costo":17500},{"id":"BRU-202508-127","fecha":"2025-08-04","mes":"Ago","canal":"Local","producto":"Andes 250 g","categoria":"Granos","unidades":95,"precio":11900,"costo":6400},{"id":"BRU-202508-128","fecha":"2025-08-13","mes":"Ago","canal":"Tienda Web","producto":"Andes 250 g","categoria":"Granos","unidades":74,"precio":11900,"costo":6400},{"id":"BRU-202508-129","fecha":"2025-08-22","mes":"Ago","canal":"Convenios","producto":"Andes 250 g","categoria":"Granos","unidades":37,"precio":11900,"costo":6400},{"id":"BRU-202508-130","fecha":"2025-08-05","mes":"Ago","canal":"Local","producto":"Bosque 250 g","categoria":"Granos","unidades":74,"precio":13500,"costo":7500},{"id":"BRU-202508-131","fecha":"2025-08-14","mes":"Ago","canal":"Tienda Web","producto":"Bosque 250 g","categoria":"Granos","unidades":58,"precio":13500,"costo":7500},{"id":"BRU-202508-132","fecha":"2025-08-23","mes":"Ago","canal":"Convenios","producto":"Bosque 250 g","categoria":"Granos","unidades":28,"precio":13500,"costo":7500},{"id":"BRU-202508-133","fecha":"2025-08-06","mes":"Ago","canal":"Local","producto":"Espresso","categoria":"Barra","unidades":398,"precio":2200,"costo":600},{"id":"BRU-202508-134","fecha":"2025-08-15","mes":"Ago","canal":"Tienda Web","producto":"Espresso","categoria":"Barra","unidades":41,"precio":2200,"costo":600},{"id":"BRU-202508-135","fecha":"2025-08-24","mes":"Ago","canal":"Convenios","producto":"Espresso","categoria":"Barra","unidades":71,"precio":2200,"costo":600},{"id":"BRU-202508-136","fecha":"2025-08-07","mes":"Ago","canal":"Local","producto":"Latte","categoria":"Barra","unidades":531,"precio":3400,"costo":1350},{"id":"BRU-202508-137","fecha":"2025-08-16","mes":"Ago","canal":"Tienda Web","producto":"Latte","categoria":"Barra","unidades":54,"precio":3400,"costo":1350},{"id":"BRU-202508-138","fecha":"2025-08-25","mes":"Ago","canal":"Convenios","producto":"Latte","categoria":"Barra","unidades":96,"precio":3400,"costo":1350},{"id":"BRU-202508-139","fecha":"2025-08-04","mes":"Ago","canal":"Local","producto":"Filtro V60","categoria":"Accesorios","unidades":16,"precio":19900,"costo":12300},{"id":"BRU-202508-140","fecha":"2025-08-13","mes":"Ago","canal":"Tienda Web","producto":"Filtro V60","categoria":"Accesorios","unidades":17,"precio":19900,"costo":12300},{"id":"BRU-202508-141","fecha":"2025-08-22","mes":"Ago","canal":"Convenios","producto":"Filtro V60","categoria":"Accesorios","unidades":5,"precio":19900,"costo":12300},{"id":"BRU-202508-142","fecha":"2025-08-05","mes":"Ago","canal":"Local","producto":"Prensa","categoria":"Accesorios","unidades":8,"precio":26900,"costo":17500},{"id":"BRU-202508-143","fecha":"2025-08-14","mes":"Ago","canal":"Tienda Web","producto":"Prensa","categoria":"Accesorios","unidades":9,"precio":26900,"costo":17500},{"id":"BRU-202508-144","fecha":"2025-08-23","mes":"Ago","canal":"Convenios","producto":"Prensa","categoria":"Accesorios","unidades":2,"precio":26900,"costo":17500},{"id":"BRU-202509-145","fecha":"2025-09-04","mes":"Sep","canal":"Local","producto":"Andes 250 g","categoria":"Granos","unidades":80,"precio":11900,"costo":6400},{"id":"BRU-202509-146","fecha":"2025-09-13","mes":"Sep","canal":"Tienda Web","producto":"Andes 250 g","categoria":"Granos","unidades":62,"precio":11900,"costo":6400},{"id":"BRU-202509-147","fecha":"2025-09-22","mes":"Sep","canal":"Convenios","producto":"Andes 250 g","categoria":"Granos","unidades":31,"precio":11900,"costo":6400},{"id":"BRU-202509-148","fecha":"2025-09-05","mes":"Sep","canal":"Local","producto":"Bosque 250 g","categoria":"Granos","unidades":62,"precio":13500,"costo":7500},{"id":"BRU-202509-149","fecha":"2025-09-14","mes":"Sep","canal":"Tienda Web","producto":"Bosque 250 g","categoria":"Granos","unidades":49,"precio":13500,"costo":7500},{"id":"BRU-202509-150","fecha":"2025-09-23","mes":"Sep","canal":"Convenios","producto":"Bosque 250 g","categoria":"Granos","unidades":24,"precio":13500,"costo":7500},{"id":"BRU-202509-151","fecha":"2025-09-06","mes":"Sep","canal":"Local","producto":"Espresso","categoria":"Barra","unidades":395,"precio":2200,"costo":600},{"id":"BRU-202509-152","fecha":"2025-09-15","mes":"Sep","canal":"Tienda Web","producto":"Espresso","categoria":"Barra","unidades":41,"precio":2200,"costo":600},{"id":"BRU-202509-153","fecha":"2025-09-24","mes":"Sep","canal":"Convenios","producto":"Espresso","categoria":"Barra","unidades":71,"precio":2200,"costo":600},{"id":"BRU-202509-154","fecha":"2025-09-07","mes":"Sep","canal":"Local","producto":"Latte","categoria":"Barra","unidades":447,"precio":3400,"costo":1350},{"id":"BRU-202509-155","fecha":"2025-09-16","mes":"Sep","canal":"Tienda Web","producto":"Latte","categoria":"Barra","unidades":46,"precio":3400,"costo":1350},{"id":"BRU-202509-156","fecha":"2025-09-25","mes":"Sep","canal":"Convenios","producto":"Latte","categoria":"Barra","unidades":80,"precio":3400,"costo":1350},{"id":"BRU-202509-157","fecha":"2025-09-04","mes":"Sep","canal":"Local","producto":"Filtro V60","categoria":"Accesorios","unidades":13,"precio":19900,"costo":12300},{"id":"BRU-202509-158","fecha":"2025-09-13","mes":"Sep","canal":"Tienda Web","producto":"Filtro V60","categoria":"Accesorios","unidades":14,"precio":19900,"costo":12300},{"id":"BRU-202509-159","fecha":"2025-09-22","mes":"Sep","canal":"Convenios","producto":"Filtro V60","categoria":"Accesorios","unidades":5,"precio":19900,"costo":12300},{"id":"BRU-202509-160","fecha":"2025-09-05","mes":"Sep","canal":"Local","producto":"Prensa","categoria":"Accesorios","unidades":8,"precio":26900,"costo":17500},{"id":"BRU-202509-161","fecha":"2025-09-14","mes":"Sep","canal":"Tienda Web","producto":"Prensa","categoria":"Accesorios","unidades":9,"precio":26900,"costo":17500},{"id":"BRU-202509-162","fecha":"2025-09-23","mes":"Sep","canal":"Convenios","producto":"Prensa","categoria":"Accesorios","unidades":2,"precio":26900,"costo":17500},{"id":"BRU-202510-163","fecha":"2025-10-04","mes":"Oct","canal":"Local","producto":"Andes 250 g","categoria":"Granos","unidades":86,"precio":11900,"costo":6400},{"id":"BRU-202510-164","fecha":"2025-10-13","mes":"Oct","canal":"Tienda Web","producto":"Andes 250 g","categoria":"Granos","unidades":67,"precio":11900,"costo":6400},{"id":"BRU-202510-165","fecha":"2025-10-22","mes":"Oct","canal":"Convenios","producto":"Andes 250 g","categoria":"Granos","unidades":33,"precio":11900,"costo":6400},{"id":"BRU-202510-166","fecha":"2025-10-05","mes":"Oct","canal":"Local","producto":"Bosque 250 g","categoria":"Granos","unidades":67,"precio":13500,"costo":7500},{"id":"BRU-202510-167","fecha":"2025-10-14","mes":"Oct","canal":"Tienda Web","producto":"Bosque 250 g","categoria":"Granos","unidades":52,"precio":13500,"costo":7500},{"id":"BRU-202510-168","fecha":"2025-10-23","mes":"Oct","canal":"Convenios","producto":"Bosque 250 g","categoria":"Granos","unidades":26,"precio":13500,"costo":7500},{"id":"BRU-202510-169","fecha":"2025-10-06","mes":"Oct","canal":"Local","producto":"Espresso","categoria":"Barra","unidades":426,"precio":2200,"costo":600},{"id":"BRU-202510-170","fecha":"2025-10-15","mes":"Oct","canal":"Tienda Web","producto":"Espresso","categoria":"Barra","unidades":44,"precio":2200,"costo":600},{"id":"BRU-202510-171","fecha":"2025-10-24","mes":"Oct","canal":"Convenios","producto":"Espresso","categoria":"Barra","unidades":76,"precio":2200,"costo":600},{"id":"BRU-202510-172","fecha":"2025-10-07","mes":"Oct","canal":"Local","producto":"Latte","categoria":"Barra","unidades":480,"precio":3400,"costo":1350},{"id":"BRU-202510-173","fecha":"2025-10-16","mes":"Oct","canal":"Tienda Web","producto":"Latte","categoria":"Barra","unidades":49,"precio":3400,"costo":1350},{"id":"BRU-202510-174","fecha":"2025-10-25","mes":"Oct","canal":"Convenios","producto":"Latte","categoria":"Barra","unidades":86,"precio":3400,"costo":1350},{"id":"BRU-202510-175","fecha":"2025-10-04","mes":"Oct","canal":"Local","producto":"Filtro V60","categoria":"Accesorios","unidades":14,"precio":19900,"costo":12300},{"id":"BRU-202510-176","fecha":"2025-10-13","mes":"Oct","canal":"Tienda Web","producto":"Filtro V60","categoria":"Accesorios","unidades":15,"precio":19900,"costo":12300},{"id":"BRU-202510-177","fecha":"2025-10-22","mes":"Oct","canal":"Convenios","producto":"Filtro V60","categoria":"Accesorios","unidades":5,"precio":19900,"costo":12300},{"id":"BRU-202510-178","fecha":"2025-10-05","mes":"Oct","canal":"Local","producto":"Prensa","categoria":"Accesorios","unidades":9,"precio":26900,"costo":17500},{"id":"BRU-202510-179","fecha":"2025-10-14","mes":"Oct","canal":"Tienda Web","producto":"Prensa","categoria":"Accesorios","unidades":9,"precio":26900,"costo":17500},{"id":"BRU-202510-180","fecha":"2025-10-23","mes":"Oct","canal":"Convenios","producto":"Prensa","categoria":"Accesorios","unidades":3,"precio":26900,"costo":17500},{"id":"BRU-202511-181","fecha":"2025-11-04","mes":"Nov","canal":"Local","producto":"Andes 250 g","categoria":"Granos","unidades":105,"precio":11900,"costo":6400},{"id":"BRU-202511-182","fecha":"2025-11-13","mes":"Nov","canal":"Tienda Web","producto":"Andes 250 g","categoria":"Granos","unidades":82,"precio":11900,"costo":6400},{"id":"BRU-202511-183","fecha":"2025-11-22","mes":"Nov","canal":"Convenios","producto":"Andes 250 g","categoria":"Granos","unidades":41,"precio":11900,"costo":6400},{"id":"BRU-202511-184","fecha":"2025-11-05","mes":"Nov","canal":"Local","producto":"Bosque 250 g","categoria":"Granos","unidades":69,"precio":13500,"costo":7500},{"id":"BRU-202511-185","fecha":"2025-11-14","mes":"Nov","canal":"Tienda Web","producto":"Bosque 250 g","categoria":"Granos","unidades":54,"precio":13500,"costo":7500},{"id":"BRU-202511-186","fecha":"2025-11-23","mes":"Nov","canal":"Convenios","producto":"Bosque 250 g","categoria":"Granos","unidades":27,"precio":13500,"costo":7500},{"id":"BRU-202511-187","fecha":"2025-11-06","mes":"Nov","canal":"Local","producto":"Espresso","categoria":"Barra","unidades":442,"precio":2200,"costo":600},{"id":"BRU-202511-188","fecha":"2025-11-15","mes":"Nov","canal":"Tienda Web","producto":"Espresso","categoria":"Barra","unidades":45,"precio":2200,"costo":600},{"id":"BRU-202511-189","fecha":"2025-11-24","mes":"Nov","canal":"Convenios","producto":"Espresso","categoria":"Barra","unidades":80,"precio":2200,"costo":600},{"id":"BRU-202511-190","fecha":"2025-11-07","mes":"Nov","canal":"Local","producto":"Latte","categoria":"Barra","unidades":589,"precio":3400,"costo":1350},{"id":"BRU-202511-191","fecha":"2025-11-16","mes":"Nov","canal":"Tienda Web","producto":"Latte","categoria":"Barra","unidades":60,"precio":3400,"costo":1350},{"id":"BRU-202511-192","fecha":"2025-11-25","mes":"Nov","canal":"Convenios","producto":"Latte","categoria":"Barra","unidades":106,"precio":3400,"costo":1350},{"id":"BRU-202511-193","fecha":"2025-11-04","mes":"Nov","canal":"Local","producto":"Filtro V60","categoria":"Accesorios","unidades":15,"precio":19900,"costo":12300},{"id":"BRU-202511-194","fecha":"2025-11-13","mes":"Nov","canal":"Tienda Web","producto":"Filtro V60","categoria":"Accesorios","unidades":16,"precio":19900,"costo":12300},{"id":"BRU-202511-195","fecha":"2025-11-22","mes":"Nov","canal":"Convenios","producto":"Filtro V60","categoria":"Accesorios","unidades":5,"precio":19900,"costo":12300},{"id":"BRU-202511-196","fecha":"2025-11-05","mes":"Nov","canal":"Local","producto":"Prensa","categoria":"Accesorios","unidades":9,"precio":26900,"costo":17500},{"id":"BRU-202511-197","fecha":"2025-11-14","mes":"Nov","canal":"Tienda Web","producto":"Prensa","categoria":"Accesorios","unidades":10,"precio":26900,"costo":17500},{"id":"BRU-202511-198","fecha":"2025-11-23","mes":"Nov","canal":"Convenios","producto":"Prensa","categoria":"Accesorios","unidades":3,"precio":26900,"costo":17500},{"id":"BRU-202512-199","fecha":"2025-12-04","mes":"Dic","canal":"Local","producto":"Andes 250 g","categoria":"Granos","unidades":123,"precio":11900,"costo":6400},{"id":"BRU-202512-200","fecha":"2025-12-13","mes":"Dic","canal":"Tienda Web","producto":"Andes 250 g","categoria":"Granos","unidades":96,"precio":11900,"costo":6400},{"id":"BRU-202512-201","fecha":"2025-12-22","mes":"Dic","canal":"Convenios","producto":"Andes 250 g","categoria":"Granos","unidades":49,"precio":11900,"costo":6400},{"id":"BRU-202512-202","fecha":"2025-12-05","mes":"Dic","canal":"Local","producto":"Bosque 250 g","categoria":"Granos","unidades":96,"precio":13500,"costo":7500},{"id":"BRU-202512-203","fecha":"2025-12-14","mes":"Dic","canal":"Tienda Web","producto":"Bosque 250 g","categoria":"Granos","unidades":75,"precio":13500,"costo":7500},{"id":"BRU-202512-204","fecha":"2025-12-23","mes":"Dic","canal":"Convenios","producto":"Bosque 250 g","categoria":"Granos","unidades":37,"precio":13500,"costo":7500},{"id":"BRU-202512-205","fecha":"2025-12-06","mes":"Dic","canal":"Local","producto":"Espresso","categoria":"Barra","unidades":518,"precio":2200,"costo":600},{"id":"BRU-202512-206","fecha":"2025-12-15","mes":"Dic","canal":"Tienda Web","producto":"Espresso","categoria":"Barra","unidades":53,"precio":2200,"costo":600},{"id":"BRU-202512-207","fecha":"2025-12-24","mes":"Dic","canal":"Convenios","producto":"Espresso","categoria":"Barra","unidades":93,"precio":2200,"costo":600},{"id":"BRU-202512-208","fecha":"2025-12-07","mes":"Dic","canal":"Local","producto":"Latte","categoria":"Barra","unidades":691,"precio":3400,"costo":1350},{"id":"BRU-202512-209","fecha":"2025-12-16","mes":"Dic","canal":"Tienda Web","producto":"Latte","categoria":"Barra","unidades":71,"precio":3400,"costo":1350},{"id":"BRU-202512-210","fecha":"2025-12-25","mes":"Dic","canal":"Convenios","producto":"Latte","categoria":"Barra","unidades":124,"precio":3400,"costo":1350},{"id":"BRU-202512-211","fecha":"2025-12-04","mes":"Dic","canal":"Local","producto":"Filtro V60","categoria":"Accesorios","unidades":21,"precio":19900,"costo":12300},{"id":"BRU-202512-212","fecha":"2025-12-13","mes":"Dic","canal":"Tienda Web","producto":"Filtro V60","categoria":"Accesorios","unidades":22,"precio":19900,"costo":12300},{"id":"BRU-202512-213","fecha":"2025-12-22","mes":"Dic","canal":"Convenios","producto":"Filtro V60","categoria":"Accesorios","unidades":6,"precio":19900,"costo":12300},{"id":"BRU-202512-214","fecha":"2025-12-05","mes":"Dic","canal":"Local","producto":"Prensa","categoria":"Accesorios","unidades":11,"precio":26900,"costo":17500},{"id":"BRU-202512-215","fecha":"2025-12-14","mes":"Dic","canal":"Tienda Web","producto":"Prensa","categoria":"Accesorios","unidades":11,"precio":26900,"costo":17500},{"id":"BRU-202512-216","fecha":"2025-12-23","mes":"Dic","canal":"Convenios","producto":"Prensa","categoria":"Accesorios","unidades":3,"precio":26900,"costo":17500}],"loteCsvPrueba":"id;fecha;canal;producto;unidades;precio\nBRU-202512-901;2025-12-29;Tienda Web;Andes 250 g;4;11900\nBRU-202512-902;2025-12-29;Local;Filtro V60;2;19900\nBRU-202512-901;2025-12-29;Tienda Web;Andes 250 g;4;11900\nBRU-202512-903;2025-12-30;Tienda Web;Prensa;1;-5000\nBRU-202512-904;2025-12-30;Local;=IMPORTDATA(\"http://malicioso.invalid\");3;9900\nBRU-202512-905;2025-12-30;Convenios;Bosque 250 g;0;13500"};
+const MESES = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+let state = null;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clp = n => {
+  const v = Math.round(Number(n) || 0);
+  return (v < 0 ? '-$' : '$') + String(Math.abs(v)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+};
+const pct = p => ((Number(p) || 0) * 100).toFixed(1).replace('.', ',') + '%';
+const sanitizeFormula = s => {
+  const t = String(s == null ? '' : s).trim();
+  return /^[=+\-@]/.test(t) ? "'" + t : t;
+};
+
+function resetState() {
+  state = {
+    movimientos: JSON.parse(JSON.stringify(BASE.movimientos)),
+    productosCfg: BASE.productos.map(p => ({ ...p })),
+    gastosFijos: JSON.parse(JSON.stringify(BASE.gastosFijosDetalle || [])),
+    comisionesCanal: JSON.parse(JSON.stringify(BASE.comisionesCanal || [])),
+    cuentasCobrar: JSON.parse(JSON.stringify(BASE.cuentasPorCobrar || [])),
+    fechaCorteCobros: BASE.fechaCorteCobros || '2025-12-20',
+    filtroEstadoCobros: 'Todo',
+    borradoresCobro: [],
+    revision: [],
+    filtros: { periodo: 'Todo', categoria: 'Todo', canal: 'Todo', producto: 'Todo' },
+    sim: { varCostoPct: 0, varPrecioPct: 0, varVolumenPct: 0, categoria: 'Todo' },
+    ultimoAvisoStock: '',
+    seqExtra: 950
+  };
+}
+
+function evalStockEstado(actual, stockMin) {
+  if (stockMin > 0 && actual <= Math.round(stockMin * 0.5)) return 'Crítico';
+  if (stockMin > 0 && actual <= stockMin) return 'Reposición pronto';
+  return 'OK';
+}
+
+function badgeClass(estado) {
+  if (estado === 'Crítico') return 'st-Critico';
+  if (estado === 'Reposición pronto') return 'st-Reposicion';
+  return 'st-OK';
+}
+
+function computeSimulador() {
+  const s = state.sim;
+  const fCosto = 1 + (Number(s.varCostoPct) || 0) / 100;
+  const fPrecio = 1 + (Number(s.varPrecioPct) || 0) / 100;
+  const fVol = 1 + (Number(s.varVolumenPct) || 0) / 100;
+  const gastosFijosTot = BASE.gastosMensuales.reduce((a, g) => a + (Number(g.gasto) || 0), 0);
+
+  const baseItems = state.productosCfg.map(p => {
+    const movs = state.movimientos.filter(m => m.producto === p.nombre);
+    const uBase = movs.reduce((a, m) => a + m.unidades, 0);
+    const ingBase = movs.reduce((a, m) => a + m.unidades * m.precio, 0);
+    const cosBase = movs.reduce((a, m) => a + m.unidades * m.costo, 0);
+    const pBase = uBase > 0 ? ingBase / uBase : p.precio;
+    const cBase = uBase > 0 ? cosBase / uBase : p.costo;
+    return { p, uBase, ingBase, cosBase, pBase, cBase };
+  });
+
+  const totIngBaseGlobal = baseItems.reduce((a, x) => a + x.ingBase, 0);
+  const allProd = baseItems.map(it => {
+    const gastoFijo = totIngBaseGlobal > 0
+      ? gastosFijosTot * (it.ingBase / totIngBaseGlobal)
+      : (baseItems.length ? gastosFijosTot / baseItems.length : 0);
+    const uSim = Math.max(0, Math.round(it.uBase * fVol));
+    const pSim = Math.max(0, Math.round(it.pBase * fPrecio));
+    const cSim = Math.max(0, Math.round(it.cBase * fCosto));
+    const ingSim = uSim * pSim;
+    const cosSim = uSim * cSim;
+    const ubBase = it.ingBase - it.cosBase;
+    const ubSim = ingSim - cosSim;
+    const mbSim = ingSim > 0 ? ubSim / ingSim : (pSim > 0 ? (pSim - cSim) / pSim : 0);
+    const contribUnit = pSim - cSim;
+    const peUnidades = (gastoFijo > 0 && contribUnit > 0) ? Math.ceil(gastoFijo / contribUnit) : 0;
+    const peIngresos = peUnidades * pSim;
+    return {
+      nombre: it.p.nombre,
+      categoria: it.p.categoria,
+      uBase: it.uBase,
+      uSim,
+      pSim,
+      cSim,
+      ingBase: it.ingBase,
+      cosBase: it.cosBase,
+      ubBase,
+      ingSim,
+      cosSim,
+      ubSim,
+      mbSim,
+      contribUnit,
+      gastoFijo,
+      peUnidades,
+      peIngresos,
+      estadoMargen: contribUnit <= 0 ? 'Pérdida unitaria' : (mbSim < 0.25 ? 'Margen ajustado' : 'Rentable')
+    };
+  });
+
+  const porProducto = s.categoria === 'Todo' ? allProd : allProd.filter(x => x.categoria === s.categoria);
+  const cats = s.categoria === 'Todo' ? BASE.categorias : [s.categoria];
+  const porCategoria = cats.map(cat => {
+    const rs = allProd.filter(x => x.categoria === cat);
+    const ingBase = rs.reduce((a, r) => a + r.ingBase, 0);
+    const cosBase = rs.reduce((a, r) => a + r.cosBase, 0);
+    const ubBase = ingBase - cosBase;
+    const ingSim = rs.reduce((a, r) => a + r.ingSim, 0);
+    const cosSim = rs.reduce((a, r) => a + r.cosSim, 0);
+    const ubSim = ingSim - cosSim;
+    const uSim = rs.reduce((a, r) => a + r.uSim, 0);
+    const gastoFijo = rs.reduce((a, r) => a + r.gastoFijo, 0);
+    const mbSim = ingSim > 0 ? ubSim / ingSim : 0;
+    const peIngresos = (gastoFijo > 0 && mbSim > 0) ? Math.round(gastoFijo / mbSim) : 0;
+    const contribProm = uSim > 0 ? ubSim / uSim : 0;
+    const peUnidades = (gastoFijo > 0 && contribProm > 0) ? Math.ceil(gastoFijo / contribProm) : 0;
+    return { categoria: cat, ingBase, ubBase, ingSim, cosSim, ubSim, mbSim, gastoFijo, peIngresos, peUnidades };
+  });
+
+  const ingBase = porProducto.reduce((a, r) => a + r.ingBase, 0);
+  const cosBase = porProducto.reduce((a, r) => a + r.cosBase, 0);
+  const ubBase = ingBase - cosBase;
+  const gastosFijos = porProducto.reduce((a, r) => a + r.gastoFijo, 0);
+  const uoBase = ubBase - gastosFijos;
+  const mbBase = ingBase > 0 ? ubBase / ingBase : 0;
+  const moBase = ingBase > 0 ? uoBase / ingBase : 0;
+
+  const ingSim = porProducto.reduce((a, r) => a + r.ingSim, 0);
+  const cosSim = porProducto.reduce((a, r) => a + r.cosSim, 0);
+  const ubSim = ingSim - cosSim;
+  const uoSim = ubSim - gastosFijos;
+  const uSim = porProducto.reduce((a, r) => a + r.uSim, 0);
+  const mbSim = ingSim > 0 ? ubSim / ingSim : 0;
+  const moSim = ingSim > 0 ? uoSim / ingSim : 0;
+  const peIngresos = (gastosFijos > 0 && mbSim > 0) ? Math.round(gastosFijos / mbSim) : 0;
+  const contribProm = uSim > 0 ? ubSim / uSim : 0;
+  const peUnidades = (gastosFijos > 0 && contribProm > 0) ? Math.ceil(gastosFijos / contribProm) : 0;
+  const coberturaPE = peIngresos > 0 ? ingSim / peIngresos : (ingSim > 0 ? 1 : 0);
+
+  return {
+    base: { ingresos: ingBase, costos: cosBase, utilidadBruta: ubBase, gastosFijos, utilidadOp: uoBase, margenBruto: mbBase, margenOp: moBase },
+    sim: { ingresos: ingSim, costos: cosSim, utilidadBruta: ubSim, gastosFijos, utilidadOp: uoSim, margenBruto: mbSim, margenOp: moSim, peIngresos, peUnidades, coberturaPE, unidades: uSim },
+    porCategoria,
+    porProducto
+  };
+}
+
+function diffDiasIsoLocal(fFin, fIni) {
+  const a = new Date(String(fFin || '') + 'T00:00:00Z');
+  const b = new Date(String(fIni || '') + 'T00:00:00Z');
+  if (Number.isNaN(a.getTime()) || Number.isNaN(b.getTime())) return 0;
+  return Math.round((a.getTime() - b.getTime()) / 86400000);
+}
+
+function computeCuentasCobrar() {
+  const fechaCorte = state.fechaCorteCobros || '2025-12-20';
+  const ventana = 7;
+  const items = state.cuentasCobrar.map((c, idx) => {
+    const monto = Math.max(0, Math.round(Number(c.monto) || 0));
+    const abono = Math.max(0, Math.min(monto, Math.round(Number(c.abono) || 0)));
+    const saldo = Math.max(0, monto - abono);
+    const diasAtraso = saldo <= 0 ? 0 : Math.max(0, diffDiasIsoLocal(fechaCorte, c.fechaVencimiento));
+    const diasParaVencer = diffDiasIsoLocal(c.fechaVencimiento, fechaCorte);
+    let estado = 'Al día';
+    if (saldo <= 0) estado = 'Pagada';
+    else if (diasAtraso > 0) estado = 'Vencida';
+    else if (diasParaVencer <= ventana) estado = 'Por vencer';
+    return { ...c, idx, monto, abono, saldo, diasAtraso, diasParaVencer, estado };
+  });
+  return {
+    fechaCorte,
+    items,
+    totalPendiente: items.reduce((a, r) => a + r.saldo, 0),
+    totalVencido: items.filter(r => r.estado === 'Vencida').reduce((a, r) => a + r.saldo, 0),
+    totalPorVencer: items.filter(r => r.estado === 'Por vencer').reduce((a, r) => a + r.saldo, 0),
+    totalAlDia: items.filter(r => r.estado === 'Al día').reduce((a, r) => a + r.saldo, 0),
+    totalCobrado: items.reduce((a, r) => a + r.abono, 0),
+    vencidasCount: items.filter(r => r.estado === 'Vencida').length,
+    porVencerCount: items.filter(r => r.estado === 'Por vencer').length,
+    alDiaCount: items.filter(r => r.estado === 'Al día').length,
+    pagadasCount: items.filter(r => r.estado === 'Pagada').length
+  };
+}
+
+function generarBorradoresCobroLocal() {
+  const cc = computeCuentasCobrar();
+  const req = cc.items.filter(d => d.estado === 'Vencida' || d.estado === 'Por vencer');
+  state.borradoresCobro = req.map(d => {
+    const esVenc = d.estado === 'Vencida';
+    const asunto = '[' + BASE.marca + '] ' + (esVenc ? 'Recordatorio de pago vencido' : 'Aviso preventivo de vencimiento') + ' · ' + d.id;
+    const detalle = esVenc
+      ? ('presenta ' + d.diasAtraso + ' día(s) de atraso (venció el ' + d.fechaVencimiento + ').')
+      : ('vence el ' + d.fechaVencimiento + '.');
+    const bloqueadoInvalid = !d.correo || d.correo.indexOf('@') === -1 || /\.invalid$/i.test(d.correo);
+    return {
+      id: d.id,
+      cliente: d.cliente,
+      correo: d.correo,
+      estado: d.estado,
+      saldo: d.saldo,
+      asunto,
+      estadoEnvio: bloqueadoInvalid ? 'Borrador' : 'Borrador',
+      cuerpo: 'Estimado equipo de ' + d.cliente + ',\n\nRecordamos el saldo pendiente de ' + clp(d.saldo) + ' correspondiente a ' + d.id + ', que ' + detalle + '\n\nSaludos,\n' + BASE.marca
+    };
+  });
+  return state.borradoresCobro;
+}
+
+function compute() {
+  const f = state.filtros;
+  const prodMap = new Map(BASE.productos.map(p => [p.nombre, p]));
+  const gastoMap = new Map(BASE.gastosMensuales.map(g => [g.mes, g.gasto]));
+  const metaMap = new Map(BASE.gastosMensuales.map(g => [g.mes, g.meta]));
+
+  const totMes = new Map(MESES.map(m => [m, 0]));
+  const cntMes = new Map(MESES.map(m => [m, 0]));
+  for (const m of state.movimientos) {
+    totMes.set(m.mes, (totMes.get(m.mes) || 0) + m.unidades * m.precio);
+    cntMes.set(m.mes, (cntMes.get(m.mes) || 0) + 1);
+  }
+
+  const rows = state.movimientos.map(m => {
+    const idx = Math.max(0, MESES.indexOf(m.mes));
+    const trim = 'T' + (Math.floor(idx / 3) + 1);
+    const cat = m.categoria || (prodMap.get(m.producto)?.categoria || '');
+    const ingreso = m.unidades * m.precio;
+    const costo = m.unidades * m.costo;
+    const tm = totMes.get(m.mes) || 0;
+    const gasto = tm === 0 ? 0 : (ingreso / tm) * (gastoMap.get(m.mes) || 0);
+    const utilidad = ingreso - costo - gasto;
+    const ok = (f.periodo === 'Todo' || f.periodo === m.mes || f.periodo === trim)
+      && (f.categoria === 'Todo' || f.categoria === cat)
+      && (f.canal === 'Todo' || f.canal === m.canal)
+      && (f.producto === 'Todo' || f.producto === m.producto);
+    return { ...m, categoria: cat, trim, ingreso, costoDirecto: costo, gastoAsignado: gasto, utilidad, activo: ok ? 1 : 0 };
+  });
+
+  const mensual = MESES.map((mes, idx) => {
+    const trim = 'T' + (Math.floor(idx / 3) + 1);
+    const act = rows.filter(r => r.mes === mes && r.activo === 1);
+    const ingresos = act.reduce((a, r) => a + r.ingreso, 0);
+    const costos = act.reduce((a, r) => a + r.costoDirecto, 0);
+    let gastos = act.reduce((a, r) => a + r.gastoAsignado, 0);
+    if (f.categoria === 'Todo' && f.canal === 'Todo' && f.producto === 'Todo'
+        && (f.periodo === 'Todo' || f.periodo === mes || f.periodo === trim)
+        && (cntMes.get(mes) || 0) === 0) {
+      gastos = gastoMap.get(mes) || 0;
+    }
+    const utilidad = ingresos - costos - gastos;
+    const unidades = act.reduce((a, r) => a + r.unidades, 0);
+    return {
+      mes, trim, ingresos, costos, gastos, utilidad, unidades,
+      margenOp: ingresos ? utilidad / ingresos : 0,
+      ventaUnit: unidades ? ingresos / unidades : 0,
+      meta: (f.periodo === 'Todo' || f.periodo === mes || f.periodo === trim) ? (metaMap.get(mes) || 0) : 0
+    };
+  });
+
+  const ingresos = mensual.reduce((a, r) => a + r.ingresos, 0);
+  const costos = mensual.reduce((a, r) => a + r.costos, 0);
+  const gastos = mensual.reduce((a, r) => a + r.gastos, 0);
+  const utilidad = ingresos - costos - gastos;
+  const unidades = mensual.reduce((a, r) => a + r.unidades, 0);
+  const meta = mensual.reduce((a, r) => a + r.meta, 0);
+
+  const porCanal = BASE.canales.map(canal => {
+    const rs = rows.filter(r => r.canal === canal && r.activo === 1);
+    const ing = rs.reduce((a, r) => a + r.ingreso, 0);
+    const uti = rs.reduce((a, r) => a + r.utilidad, 0);
+    return { canal, ingresos: ing, utilidad: uti, part: ingresos ? ing / ingresos : 0 };
+  });
+
+  const porCat = BASE.categorias.map(categoria => {
+    const rs = rows.filter(r => r.categoria === categoria && r.activo === 1);
+    const ing = rs.reduce((a, r) => a + r.ingreso, 0);
+    const uti = rs.reduce((a, r) => a + r.utilidad, 0);
+    return { categoria, ingresos: ing, utilidad: uti, part: ingresos ? ing / ingresos : 0 };
+  });
+
+  const inventario = state.productosCfg.map((p, idx) => {
+    const salidas = rows.filter(r => r.producto === p.nombre).reduce((a, r) => a + r.unidades, 0);
+    const actual = p.entradas - salidas;
+    const estado = evalStockEstado(actual, p.stockMin);
+    const unidadesReponer = estado === 'OK' ? 0 : Math.max(p.lote, p.stockMin - actual + p.lote);
+    const rep = unidadesReponer * p.costo;
+    const coberturaRatio = p.stockMin > 0 ? Math.max(0, Math.min(1.5, actual / p.stockMin)) : 1;
+    const diasCobertura = salidas > 0 ? Math.max(0, Math.round((Math.max(0, actual) / salidas) * 365)) : null;
+    return { ...p, idx, salidas, actual, estado, unidadesReponer, costoRepo: rep, coberturaRatio, diasCobertura };
+  });
+
+  const totIngGlobal = Array.from(totMes.values()).reduce((a, v) => a + v, 0);
+  const sinSeg = f.categoria === 'Todo' && f.canal === 'Todo' && f.producto === 'Todo';
+  const factorPeriodo = f.periodo === 'Todo' ? 1 : (/^T[1-4]$/.test(f.periodo) ? 0.25 : 1 / 12);
+  const segRatio = sinSeg ? 1 : (totIngGlobal === 0 ? 0 : ingresos / totIngGlobal);
+  const gastosFijosAnual = state.gastosFijos.reduce((a, g) => a + (Number(g.montoMensual) || 0) * (Number(g.meses) || 0), 0);
+  const gastosFijosPeriodo = Math.round(gastosFijosAnual * factorPeriodo * segRatio);
+
+  const comMap = new Map(state.comisionesCanal.map(c => [String(c.canal || '').toLowerCase(), c]));
+  const comisionesPorCanal = porCanal.map(ch => {
+    const cfg = comMap.get(String(ch.canal || '').toLowerCase()) || { medioPago: 'Estándar', tasa: 0 };
+    const tasa = Math.max(0, Number(cfg.tasa) || 0);
+    const comision = Math.round(ch.ingresos * tasa);
+    return { canal: ch.canal, medioPago: cfg.medioPago || 'Estándar', tasa, ingresos: ch.ingresos, comision };
+  });
+  const totalComisiones = comisionesPorCanal.reduce((a, c) => a + c.comision, 0);
+  const utilidadNetaReal = utilidad - gastosFijosPeriodo - totalComisiones;
+  const margenNetoReal = ingresos ? utilidadNetaReal / ingresos : 0;
+  const cuentasCobrar = computeCuentasCobrar();
+
+  return {
+    rows, mensual, porCanal, porCat, inventario,
+    alertas: inventario.filter(i => i.estado !== 'OK'),
+    simulador: computeSimulador(),
+    utilidadNeta: {
+      gastosFijosAnual,
+      gastosFijosPeriodo,
+      comisionesPorCanal,
+      totalComisiones,
+      utilidadOperacional: utilidad,
+      utilidadNetaReal,
+      margenNetoReal
+    },
+    cuentasCobrar,
+    kpis: {
+      ingresos, costos, gastos, utilidad, unidades, meta,
+      margenOp: ingresos ? utilidad / ingresos : 0,
+      margenBruto: ingresos ? (ingresos - costos) / ingresos : 0,
+      ticket: unidades ? ingresos / unidades : 0,
+      mesesActivos: mensual.filter(m => m.ingresos > 0).length
+    }
+  };
+}
+
+function registrarOperacionLocal(payload) {
+  const now = new Date().toISOString().slice(0, 19).replace('T', ' ');
+  const mIso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(payload.fecha || '').trim());
+  if (!mIso || +mIso[2] < 1 || +mIso[2] > 12) {
+    state.revision.unshift({ ts: now, id: payload.id || 'SIN-ID', motivo: 'Fecha inválida', crudo: sanitizeFormula(JSON.stringify(payload)), accion: 'Corregir la fecha' });
+    return { ok: false, codigo: 'FECHA', motivo: 'Fecha inválida (usa YYYY-MM-DD).' };
+  }
+  const id = String(payload.id || '').trim() || ('BRU-' + mIso[1] + mIso[2] + '-' + (state.seqExtra++));
+  if (state.movimientos.some(x => x.id.toUpperCase() === id.toUpperCase())) {
+    state.revision.unshift({ ts: now, id: sanitizeFormula(id), motivo: 'Venta repetida', crudo: sanitizeFormula(JSON.stringify(payload)), accion: 'Evitado doble registro' });
+    return { ok: false, codigo: 'ID_DUPLICADO', motivo: 'ID duplicado (' + id + '): enviado a Revisión sin duplicar venta.' };
+  }
+  const prod = BASE.productos.find(p => p.nombre.toLowerCase() === String(payload.producto || '').trim().toLowerCase());
+  if (!prod) {
+    state.revision.unshift({ ts: now, id: sanitizeFormula(id), motivo: 'Producto fuera de catálogo', crudo: sanitizeFormula(payload.producto), accion: 'Revisar el nombre del producto' });
+    return { ok: false, codigo: 'PROD', motivo: 'Producto fuera de catálogo (enviado a Revisión).' };
+  }
+  const canal = BASE.canales.find(c => c.toLowerCase() === String(payload.canal || '').trim().toLowerCase());
+  if (!canal) {
+    state.revision.unshift({ ts: now, id: sanitizeFormula(id), motivo: 'Canal no válido', crudo: sanitizeFormula(payload.canal), accion: 'Elegir dónde se vendió' });
+    return { ok: false, codigo: 'CANAL', motivo: 'Canal no registrado en Catálogo.' };
+  }
+  const unidades = Number(payload.unidades);
+  if (!Number.isInteger(unidades) || unidades <= 0) {
+    state.revision.unshift({ ts: now, id: sanitizeFormula(id), motivo: 'Unidades inválidas (' + payload.unidades + ')', crudo: sanitizeFormula(JSON.stringify(payload)), accion: 'Corregir la cantidad' });
+    return { ok: false, codigo: 'UNI', motivo: 'Las unidades deben ser un entero mayor que cero.' };
+  }
+  const precio = payload.precio != null && payload.precio !== '' ? Number(payload.precio) : prod.precio;
+  if (!Number.isFinite(precio) || precio < 0) {
+    state.revision.unshift({ ts: now, id: sanitizeFormula(id), motivo: 'Precio incorrecto (' + payload.precio + ')', crudo: sanitizeFormula(JSON.stringify(payload)), accion: 'Corregir precio CLP' });
+    return { ok: false, codigo: 'PRECIO', motivo: 'Precio negativo rechazado y enviado a Revisión.' };
+  }
+  const mes = MESES[+mIso[2] - 1];
+  state.movimientos.push({
+    id, fecha: payload.fecha, mes, canal,
+    producto: prod.nombre, categoria: prod.categoria,
+    unidades, precio: Math.round(precio), costo: prod.costo
+  });
+  const prodCfg = state.productosCfg.find(x => x.nombre === prod.nombre) || prod;
+  const salidasTot = state.movimientos.filter(x => x.producto === prod.nombre).reduce((a, x) => a + x.unidades, 0);
+  const stockNuevo = prodCfg.entradas - salidasTot;
+  const estadoStock = evalStockEstado(stockNuevo, prodCfg.stockMin);
+  if (estadoStock !== 'OK') {
+    state.ultimoAvisoStock = 'Alerta automática (' + estadoStock + '): ' + prod.nombre + ' quedó en ' + stockNuevo + ' u. (mínimo ' + prodCfg.stockMin + ' u.).';
+  }
+  return { ok: true, id, ingreso: Math.round(unidades * precio), estadoStock, stockNuevo };
+}
+
+function importarCsvLocal(txt) {
+  const lines = String(txt || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  if (lines.length < 2) return { insertadas: 0, duplicadas: 0, rechazadas: 0 };
+  const sep = lines[0].includes(';') ? ';' : ',';
+  let insertadas = 0, duplicadas = 0, rechazadas = 0;
+  for (let i = 1; i < lines.length; i++) {
+    const p = lines[i].split(sep).map(x => x.trim());
+    const r = registrarOperacionLocal({
+      id: p[0], fecha: p[1], canal: p[2], producto: p[3],
+      unidades: p[4] === '' ? NaN : Number(p[4]),
+      precio: p[5] === '' || p[5] == null ? null : Number(p[5])
+    });
+    if (r.ok) insertadas++;
+    else if (r.codigo === 'ID_DUPLICADO') duplicadas++;
+    else rechazadas++;
+  }
+  return { insertadas, duplicadas, rechazadas };
+}
+
+function renderAll() {
+  const m = compute();
+  const actRows = m.rows.filter(r => r.activo === 1);
+  $('tabCntMov').textContent = actRows.length;
+  $('tabCntInv').textContent = m.alertas.length;
+  $('tabCntCc').textContent = m.cuentasCobrar.vencidasCount + m.cuentasCobrar.porVencerCount;
+  $('tabCntRev').textContent = state.revision.length;
+  $('sbStockCnt').textContent = m.alertas.length;
+  $('sbCobCnt').textContent = m.cuentasCobrar.vencidasCount + m.cuentasCobrar.porVencerCount;
+
+  const cards = [
+    { cell: 'Panel!A6', fx: '=SUM(B13:B24)', lbl: 'Ventas', val: clp(m.kpis.ingresos), sub: m.kpis.mesesActivos + ' meses con venta', acc: false },
+    { cell: 'Panel!B6', fx: '=SUM(C13:C24)', lbl: 'Costos directos', val: clp(m.kpis.costos), sub: 'De cada venta queda ' + pct(m.kpis.margenBruto), acc: false },
+    { cell: 'Panel!C6', fx: '=SUM(D13:D24)', lbl: 'Gastos', val: clp(m.kpis.gastos), sub: 'Repartidos por mes', acc: false },
+    { cell: 'Panel!D6', fx: '=A6-B6-C6', lbl: 'Ganancia', val: clp(m.kpis.utilidad), sub: 'De cada venta queda ' + pct(m.kpis.margenOp), acc: true },
+    { cell: 'Panel!G6', fx: '=SUM(G13:G24)', lbl: 'Unidades vendidas', val: m.kpis.unidades.toLocaleString('es-CL'), sub: actRows.length + ' registros activos', acc: false },
+    { cell: 'Panel!H6', fx: '=IF(G6=0,0,A6/G6)', lbl: 'Precio medio', val: clp(m.kpis.ticket), sub: 'CLP sin IVA', acc: false },
+    { cell: 'Panel!D9', fx: '=COUNTIF(Inventario!H4:H15,"<>OK")', lbl: 'Alertas de stock', val: String(m.alertas.length), sub: m.alertas.length ? 'Requiere reposición' : 'Inventario OK', acc: m.alertas.length > 0 },
+    { cell: 'Panel!F9', fx: '=COUNTA(Revision!A4:A100)', lbl: 'Datos por revisar', val: String(state.revision.length), sub: 'Ventas con errores', acc: false }
+  ];
+
+  $('kpiGrid').innerHTML = cards.map(c =>
+    '<div class="kpiBox' + (c.acc ? ' accent' : '') + '" data-cell="' + c.cell + '" data-fx="' + esc(c.fx) + '">' +
+    '<span>' + esc(c.lbl) + '</span><strong>' + esc(c.val) + '</strong><small>' + esc(c.sub) + '</small></div>'
+  ).join('');
+
+  // SVG Chart
+  const maxV = Math.max(1, ...m.mensual.map(r => r.ingresos));
+  const bars = m.mensual.map((r, i) => {
+    const x = 36 + i * 58;
+    const hI = Math.round((r.ingresos / maxV) * 120);
+    const hU = Math.round((Math.max(0, r.utilidad) / maxV) * 120);
+    return '<g>' +
+      '<rect x="' + x + '" y="' + (140 - hI) + '" width="18" height="' + Math.max(1, hI) + '" rx="3" fill="var(--ink)"><title>' + r.mes + ' Ingresos: ' + clp(r.ingresos) + '</title></rect>' +
+      '<rect x="' + (x + 20) + '" y="' + (140 - hU) + '" width="18" height="' + Math.max(1, hU) + '" rx="3" fill="var(--rust)"><title>' + r.mes + ' Utilidad: ' + clp(r.utilidad) + '</title></rect>' +
+      '<text x="' + (x + 19) + '" y="157" text-anchor="middle" font-size="11" fill="#334e48" font-weight="600">' + r.mes + '</text>' +
+      '</g>';
+  }).join('');
+  $('svgChart').innerHTML = '<svg viewBox="0 0 745 168" width="100%" height="168" role="img" aria-label="Gráfico mensual de ingresos y utilidad">' +
+    '<line x1="24" y1="140" x2="730" y2="140" stroke="#cfddd8" stroke-width="1.5"/>' + bars + '</svg>';
+
+  $('tblMensual').innerHTML = m.mensual.map(r => {
+    const w = r.ingresos > 0 ? Math.max(6, Math.round((r.ingresos / maxV) * 110)) : 0;
+    return '<tr>' +
+      '<td><b>' + r.mes + '</b> <small style="color:var(--muted)">(' + r.trim + ')</small></td>' +
+      '<td class="num">' + clp(r.ingresos) + '</td>' +
+      '<td class="num">' + clp(r.costos) + '</td>' +
+      '<td class="num">' + clp(r.gastos) + '</td>' +
+      '<td class="num"><b>' + clp(r.utilidad) + '</b></td>' +
+      '<td class="num">' + pct(r.margenOp) + '</td>' +
+      '<td class="num">' + r.unidades.toLocaleString('es-CL') + '</td>' +
+      '<td class="num">' + clp(r.ventaUnit) + '</td>' +
+      '<td>' + (w ? '<span class="spark" style="width:' + w + 'px"></span>' : '—') + '</td>' +
+      '</tr>';
+  }).join('');
+
+  $('tblCanal').innerHTML = m.porCanal.map(c =>
+    '<tr><td><b>' + esc(c.canal) + '</b></td><td class="num">' + clp(c.ingresos) + '</td><td class="num">' + clp(c.utilidad) + '</td><td class="num">' + pct(c.part) + '</td></tr>'
+  ).join('');
+
+  $('tblCategoria').innerHTML = m.porCat.map(c =>
+    '<tr><td><b>' + esc(c.categoria) + '</b></td><td class="num">' + clp(c.ingresos) + '</td><td class="num">' + clp(c.utilidad) + '</td><td class="num">' + pct(c.part) + '</td></tr>'
+  ).join('');
+
+  // Bloques Panel: Utilidad Neta Real + Cuentas por Cobrar
+  const un = m.utilidadNeta;
+  const cc = m.cuentasCobrar;
+  $('tblPanelNeta').innerHTML =
+    '<tr><td>Ganancia antes de gastos fijos</td><td class="num"><b>' + clp(un.utilidadOperacional) + '</b></td><td class="num">' + pct(m.kpis.margenOp) + '</td></tr>' +
+    '<tr><td>(-) Gastos fijos</td><td class="num">' + clp(un.gastosFijosPeriodo) + '</td><td class="num">' + pct(m.kpis.ingresos ? un.gastosFijosPeriodo / m.kpis.ingresos : 0) + '</td></tr>' +
+    '<tr><td>(-) Comisiones medios de pago por canal</td><td class="num">' + clp(un.totalComisiones) + '</td><td class="num">' + pct(m.kpis.ingresos ? un.totalComisiones / m.kpis.ingresos : 0) + '</td></tr>' +
+    '<tr style="background:var(--pale)"><td><b>(=) Ganancia final del período</b></td><td class="num"><b>' + clp(un.utilidadNetaReal) + '</b></td><td class="num"><b>' + pct(un.margenNetoReal) + '</b></td></tr>';
+
+  $('tblPanelCobros').innerHTML =
+    '<tr><td>Total pendiente por cobrar</td><td class="num"><b>' + clp(cc.totalPendiente) + '</b></td><td class="num">' + (cc.vencidasCount + cc.porVencerCount + cc.alDiaCount) + '</td></tr>' +
+    '<tr><td><span class="stBadge st-Critico">Vencida</span> Saldo con atraso</td><td class="num"><b>' + clp(cc.totalVencido) + '</b></td><td class="num">' + cc.vencidasCount + '</td></tr>' +
+    '<tr><td><span class="stBadge st-Reposicion">Por vencer</span> Próximos 7 días</td><td class="num">' + clp(cc.totalPorVencer) + '</td><td class="num">' + cc.porVencerCount + '</td></tr>' +
+    '<tr style="background:var(--pale)"><td><span class="stBadge st-OK">Pagada</span> Cobrado acumulado</td><td class="num"><b>' + clp(cc.totalCobrado) + '</b></td><td class="num">' + cc.pagadasCount + '</td></tr>';
+
+  // Pestaña Gastos_Fijos
+  $('gfKpiGrid').innerHTML = [
+    { cell: 'Panel!D6', fx: '=A6-B6-C6', lbl: 'Ganancia antes de gastos fijos', val: clp(un.utilidadOperacional), sub: 'De cada venta queda ' + pct(m.kpis.margenOp), acc: false },
+    { cell: 'Gastos_Fijos!F12', fx: '=SUM(F4:F11)', lbl: 'Gastos fijos adicionales', val: clp(un.gastosFijosPeriodo), sub: 'Anual: ' + clp(un.gastosFijosAnual), acc: false },
+    { cell: 'Gastos_Fijos!E22', fx: '=SUM(E16:E21)', lbl: 'Comisiones medios de pago', val: clp(un.totalComisiones), sub: pct(m.kpis.ingresos ? un.totalComisiones / m.kpis.ingresos : 0) + ' de ingresos', acc: false },
+    { cell: 'Gastos_Fijos!B31', fx: '=B28-B29-B30', lbl: 'Ganancia final', val: clp(un.utilidadNetaReal), sub: 'De cada venta queda ' + pct(un.margenNetoReal), acc: true }
+  ].map(c => '<div class="kpiBox' + (c.acc ? ' accent' : '') + '"><span>' + esc(c.lbl) + '</span><strong>' + esc(c.val) + '</strong><small>' + esc(c.sub) + '</small></div>').join('');
+
+  $('tblGfDetalle').innerHTML = state.gastosFijos.map((g, idx) =>
+    '<tr>' +
+    '<td><code>' + esc(g.id) + '</code></td>' +
+    '<td class="editCell"><input type="text" class="invInlineInput" style="width:245px;text-align:left" data-gf-field="partida" data-idx="' + idx + '" value="' + esc(g.partida) + '"></td>' +
+    '<td>' + esc(g.categoria) + '</td>' +
+    '<td class="num editCell"><input type="number" class="invInlineInput" style="width:98px" min="0" step="5000" data-gf-field="montoMensual" data-idx="' + idx + '" value="' + (Number(g.montoMensual) || 0) + '"></td>' +
+    '<td class="num editCell"><input type="number" class="invInlineInput" style="width:58px" min="0" max="12" step="1" data-gf-field="meses" data-idx="' + idx + '" value="' + (Number(g.meses) || 0) + '"></td>' +
+    '<td class="num"><b>' + clp((Number(g.montoMensual) || 0) * (Number(g.meses) || 0)) + '</b></td>' +
+    '</tr>'
+  ).join('');
+
+  $('tblGfComisiones').innerHTML = un.comisionesPorCanal.map((c, idx) =>
+    '<tr>' +
+    '<td><b>' + esc(c.canal) + '</b></td>' +
+    '<td class="editCell">' + esc(c.medioPago) + '</td>' +
+    '<td class="num editCell"><input type="number" class="invInlineInput" style="width:76px" min="0" max="20" step="0.1" data-com-idx="' + idx + '" value="' + (c.tasa * 100).toFixed(1) + '">%</td>' +
+    '<td class="num">' + clp(c.ingresos) + '</td>' +
+    '<td class="num"><b>' + clp(c.comision) + '</b></td>' +
+    '</tr>'
+  ).join('');
+
+  $('tblGfPuente').innerHTML =
+    '<tr><td>Ingresos del período del período</td><td class="num">' + clp(m.kpis.ingresos) + '</td><td class="num">100,0%</td><td><code>Panel!A6</code></td></tr>' +
+    '<tr><td>(-) Costos directos</td><td class="num">' + clp(m.kpis.costos) + '</td><td class="num">' + pct(m.kpis.ingresos ? m.kpis.costos / m.kpis.ingresos : 0) + '</td><td><code>Panel!B6</code></td></tr>' +
+    '<tr><td>(-) Gastos comunes asignados</td><td class="num">' + clp(m.kpis.gastos) + '</td><td class="num">' + pct(m.kpis.ingresos ? m.kpis.gastos / m.kpis.ingresos : 0) + '</td><td><code>Panel!C6</code></td></tr>' +
+    '<tr><td><b>(=) Ganancia antes de gastos fijos</b></td><td class="num"><b>' + clp(un.utilidadOperacional) + '</b></td><td class="num"><b>' + pct(m.kpis.margenOp) + '</b></td><td><code>Panel!D6</code></td></tr>' +
+    '<tr><td>(-) Gastos fijos adicionales</td><td class="num">' + clp(un.gastosFijosPeriodo) + '</td><td class="num">' + pct(m.kpis.ingresos ? un.gastosFijosPeriodo / m.kpis.ingresos : 0) + '</td><td><code>Gastos_Fijos!F12</code></td></tr>' +
+    '<tr><td>(-) Comisiones medios de pago</td><td class="num">' + clp(un.totalComisiones) + '</td><td class="num">' + pct(m.kpis.ingresos ? un.totalComisiones / m.kpis.ingresos : 0) + '</td><td><code>Gastos_Fijos!E22</code></td></tr>' +
+    '<tr style="background:var(--pale)"><td><b>(=) Ganancia final del período</b></td><td class="num"><b>' + clp(un.utilidadNetaReal) + '</b></td><td class="num"><b>' + pct(un.margenNetoReal) + '</b></td><td><code>Gastos_Fijos!B31</code></td></tr>';
+
+  // Pestaña Cuentas_Cobrar
+  $('ccKpiGrid').innerHTML = [
+    { lbl: 'Pendiente por cobrar', val: clp(cc.totalPendiente), sub: (cc.vencidasCount + cc.porVencerCount + cc.alDiaCount) + ' documento(s) activos', acc: false },
+    { lbl: 'Saldo vencido', val: clp(cc.totalVencido), sub: cc.vencidasCount + ' factura(s) con atraso', acc: cc.vencidasCount > 0 },
+    { lbl: 'Por vencer (≤ 7 días)', val: clp(cc.totalPorVencer), sub: cc.porVencerCount + ' factura(s) próximas', acc: false },
+    { lbl: 'Cobrado acumulado', val: clp(cc.totalCobrado), sub: cc.pagadasCount + ' pagada(s) · Al día: ' + clp(cc.totalAlDia), acc: false }
+  ].map(c => '<div class="kpiBox' + (c.acc ? ' accent' : '') + '"><span>' + esc(c.lbl) + '</span><strong>' + esc(c.val) + '</strong><small>' + esc(c.sub) + '</small></div>').join('');
+
+  $('ccCorte').value = cc.fechaCorte;
+  const fltCc = state.filtroEstadoCobros || 'Todo';
+  const rowsCc = fltCc === 'Todo' ? cc.items : cc.items.filter(x => x.estado === fltCc);
+  $('tblCc').innerHTML = rowsCc.map(d => {
+    const cls = d.estado === 'Vencida' ? 'st-Critico' : (d.estado === 'Por vencer' ? 'st-Reposicion' : 'st-OK');
+    const accion = d.estado === 'Pagada'
+      ? '<span style="color:var(--muted);font-size:0.78rem">Saldada</span>'
+      : '<button type="button" class="miniActBtn" data-cc-pagar="' + d.idx + '">Pagar</button>';
+    const atrasoHtml = d.diasAtraso > 0 ? '<br><small style="color:#991b1b;font-weight:700">' + d.diasAtraso + ' d. atraso</small>' : '';
+    return '<tr>' +
+      '<td><code>' + esc(d.id) + '</code></td>' +
+      '<td class="wrapCell"><b>' + esc(d.cliente) + '</b><br><small style="color:var(--muted)">' + esc(d.correo) + '</small></td>' +
+      '<td class="num">' + clp(d.monto) + '</td>' +
+      '<td class="num editCell"><input type="number" class="invInlineInput" style="width:74px" min="0" max="' + d.monto + '" step="10000" data-cc-abono="' + d.idx + '" value="' + d.abono + '"></td>' +
+      '<td class="num"><b>' + clp(d.saldo) + '</b></td>' +
+      '<td>' + esc(d.fechaVencimiento) + atrasoHtml + '</td>' +
+      '<td><span class="stBadge ' + cls + '">' + esc(d.estado) + '</span></td>' +
+      '<td>' + accion + '</td>' +
+      '</tr>';
+  }).join('') || '<tr><td colspan="8" style="text-align:center;padding:16px;color:var(--muted)">Sin documentos para el filtro seleccionado.</td></tr>';
+
+  if (state.borradoresCobro && state.borradoresCobro.length) {
+    $('ccDraftsBox').hidden = false;
+    $('ccDraftsList').innerHTML = state.borradoresCobro.map(b =>
+      '<div style="border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;background:#fff">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><b>' + esc(b.id) + ' · ' + esc(b.cliente) + '</b>' +
+      '<span class="stBadge ' + (b.estado === 'Vencida' ? 'st-Critico' : 'st-Reposicion') + '">' + esc(b.estado) + ' · ' + clp(b.saldo) + '</span></div>' +
+      '<div style="font-size:0.78rem;color:var(--muted);margin-bottom:5px">Para: <code>' + esc(b.correo) + '</code> · <b>' + esc(b.estadoEnvio) + '</b></div>' +
+      '<div style="font-size:0.82rem;font-weight:700;margin-bottom:4px">' + esc(b.asunto) + '</div>' +
+      '<pre style="margin:0;white-space:pre-wrap;font-family:inherit;font-size:0.79rem;background:#f8fbfa;padding:8px;border-radius:6px">' + esc(b.cuerpo) + '</pre></div>'
+    ).join('');
+  } else {
+    $('ccDraftsBox').hidden = true;
+  }
+
+  const reqCob = cc.items.filter(d => d.estado === 'Vencida' || d.estado === 'Por vencer');
+  $('sbCobrosList').innerHTML = reqCob.length
+    ? reqCob.map(d => {
+        const bg = d.estado === 'Vencida' ? '#fee2e2' : '#fef3c7';
+        const bd = d.estado === 'Vencida' ? '#991b1b' : '#b45309';
+        return '<div style="padding:8px 10px;border-radius:8px;background:' + bg + ';border-left:3px solid ' + bd + ';margin-bottom:7px;font-size:.82rem">' +
+          '<b>' + esc(d.estado) + ' · ' + esc(d.id) + '</b><br>' + esc(d.cliente) + ' · Saldo ' + clp(d.saldo) + (d.diasAtraso > 0 ? ' (' + d.diasAtraso + ' d. atraso)' : '') + '</div>';
+      }).join('')
+    : '<p style="margin:0;font-size:.84rem">Sin documentos vencidos ni por vencer.</p>';
+
+  // Movimientos (últimos 45 del filtro activo para lectura ágil)
+  const ultimos = actRows.slice(-45).reverse();
+  $('movSub').textContent = 'Mostrando las ' + ultimos.length + ' operaciones más recientes de ' + actRows.length + ' activas.';
+  $('tblMovs').innerHTML = ultimos.map(r =>
+    '<tr>' +
+    '<td class="editCell">' + esc(r.id) + '</td>' +
+    '<td class="editCell">' + esc(r.fecha) + '</td>' +
+    '<td>' + esc(r.mes) + '</td>' +
+    '<td class="editCell">' + esc(r.canal) + '</td>' +
+    '<td class="editCell">' + esc(r.producto) + '</td>' +
+    '<td class="num editCell">' + r.unidades + '</td>' +
+    '<td class="num editCell">' + clp(r.precio) + '</td>' +
+    '<td class="num">' + clp(r.ingreso) + '</td>' +
+    '<td class="num">' + clp(r.costoDirecto) + '</td>' +
+    '<td class="num">' + clp(r.gastoAsignado) + '</td>' +
+    '<td class="num"><b>' + clp(r.utilidad) + '</b></td>' +
+    '</tr>'
+  ).join('');
+
+  // Inventario + Alertas automáticas de quiebre de stock
+  const totRepo = m.inventario.reduce((a, r) => a + r.costoRepo, 0);
+  const cntCrit = m.inventario.filter(i => i.estado === 'Crítico').length;
+  const cntRep = m.inventario.filter(i => i.estado === 'Reposición pronto').length;
+  const cntOk = m.inventario.filter(i => i.estado === 'OK').length;
+  $('invAlertBanner').innerHTML =
+    '<div class="invPills">' +
+    '<span class="stBadge st-Critico">' + cntCrit + ' Crítico</span>' +
+    '<span class="stBadge st-Reposicion">' + cntRep + ' Reposición pronto</span>' +
+    '<span class="stBadge st-OK">' + cntOk + ' OK</span>' +
+    '</div>' +
+    '<div style="font-size:0.85rem"><b>Presupuesto reposición sugerido:</b> ' + clp(totRepo) + '</div>';
+
+  if (state.ultimoAvisoStock) {
+    $('invAutoToast').hidden = false;
+    $('invAutoToast').textContent = state.ultimoAvisoStock;
+  } else {
+    $('invAutoToast').hidden = true;
+  }
+
+  $('tblInv').innerHTML = m.inventario.map(i => {
+    const covPct = Math.min(100, Math.round((i.coberturaRatio / 1.5) * 100));
+    const covCol = i.estado === 'Crítico' ? '#dc2626' : i.estado === 'Reposición pronto' ? '#d97706' : '#16a34a';
+    const accionHtml = i.estado === 'OK'
+      ? '<span style="color:var(--muted);font-size:0.8rem">Stock saludable</span>'
+      : '<button type="button" class="miniActBtn" data-reponer="' + i.idx + '">+ Reponer ' + i.unidadesReponer + ' u.</button>';
+    return '<tr>' +
+      '<td><code>' + esc(i.sku) + '</code></td>' +
+      '<td><b>' + esc(i.nombre) + '</b></td>' +
+      '<td>' + esc(i.categoria) + '</td>' +
+      '<td class="num"><input type="number" class="invInlineInput" min="0" data-inv-field="entradas" data-idx="' + i.idx + '" value="' + i.entradas + '" aria-label="Entradas ' + esc(i.nombre) + '"></td>' +
+      '<td class="num">' + i.salidas + '</td>' +
+      '<td class="num"><b>' + i.actual + '</b></td>' +
+      '<td class="num"><input type="number" class="invInlineInput" min="0" data-inv-field="stockMin" data-idx="' + i.idx + '" value="' + i.stockMin + '" aria-label="Stock mínimo ' + esc(i.nombre) + '"></td>' +
+      '<td><span class="covTrack"><span class="covFill" style="width:' + covPct + '%;background:' + covCol + '"></span></span><small>' + (i.diasCobertura != null ? i.diasCobertura + ' d.' : '—') + '</small></td>' +
+      '<td><span class="stBadge ' + badgeClass(i.estado) + '">' + i.estado + '</span></td>' +
+      '<td class="num"><input type="number" class="invInlineInput" min="0" data-inv-field="lote" data-idx="' + i.idx + '" value="' + i.lote + '" aria-label="Lote ' + esc(i.nombre) + '"></td>' +
+      '<td class="num"><b>' + clp(i.costoRepo) + '</b></td>' +
+      '<td>' + accionHtml + '</td>' +
+      '</tr>';
+  }).join('');
+
+  // Simulador de Márgenes y Precios
+  const sim = m.simulador;
+  const fmtDelta = (val, isPctPp) => {
+    const cls = val > 0.0001 ? 'pos' : val < -0.0001 ? 'neg' : 'neu';
+    const sign = val > 0 ? '+' : '';
+    const txt = isPctPp ? (sign + val.toFixed(1).replace('.', ',') + ' pp') : (sign + clp(val));
+    return '<span class="deltaTag ' + cls + '">' + txt + '</span>';
+  };
+  const simCards = [
+    { cell: 'Simulador de Márgenes!G4', fx: '=SUM(I13:I24)', lbl: 'Ventas esperadas', val: clp(sim.sim.ingresos), sub: 'Base: ' + clp(sim.base.ingresos), delta: fmtDelta(sim.sim.ingresos - sim.base.ingresos, false) },
+    { cell: 'Simulador de Márgenes!G6', fx: '=SUM(K13:K24)', lbl: 'Ganancia antes de gastos', val: clp(sim.sim.utilidadBruta), sub: 'Base: ' + clp(sim.base.utilidadBruta), delta: fmtDelta(sim.sim.utilidadBruta - sim.base.utilidadBruta, false), acc: true },
+    { cell: 'Simulador de Márgenes!G8', fx: '=IF(G4=0,0,G6/G4)', lbl: '% que queda antes de gastos', val: pct(sim.sim.margenBruto), sub: 'Base: ' + pct(sim.base.margenBruto), delta: fmtDelta((sim.sim.margenBruto - sim.base.margenBruto) * 100, true) },
+    { cell: 'Simulador de Márgenes!G7', fx: '=G6-SUM(Catalogo!G5:G16)', lbl: 'Ganancia', val: clp(sim.sim.utilidadOp), sub: 'De cada venta queda ' + pct(sim.sim.margenOp) + ' (Base ' + clp(sim.base.utilidadOp) + ')', delta: fmtDelta(sim.sim.utilidadOp - sim.base.utilidadOp, false) },
+    { cell: 'Simulador de Márgenes!G10', fx: '=IF(G8<=0,0,ROUND(SUM(Catalogo!G5:G16)/G8,0))', lbl: 'Venta mínima para no perder', val: clp(sim.sim.peIngresos), sub: 'Equivale a ' + sim.sim.peUnidades.toLocaleString('es-CL') + ' unidades', delta: '<span class="deltaTag neu">Gastos fijos: ' + clp(sim.sim.gastosFijos) + '</span>' },
+    { cell: 'Simulador de Márgenes!I10', fx: '=IF(G10=0,0,G4/G10)', lbl: 'Veces que cubres ese mínimo', val: sim.sim.peIngresos > 0 ? (sim.sim.coberturaPE.toFixed(2).replace('.', ',') + 'x') : 'N/A', sub: sim.sim.ingresos >= sim.sim.peIngresos ? 'Sobre equilibrio (+' + clp(sim.sim.ingresos - sim.sim.peIngresos) + ')' : 'Bajo equilibrio (' + clp(sim.sim.ingresos - sim.sim.peIngresos) + ')', delta: '<span class="deltaTag ' + (sim.sim.ingresos >= sim.sim.peIngresos ? 'pos' : 'neg') + '">' + (sim.sim.ingresos >= sim.sim.peIngresos ? 'Zona rentable' : 'Bajo punto equilibrio') + '</span>' }
+  ];
+  $('simKpiGrid').innerHTML = simCards.map(c =>
+    '<div class="kpiBox' + (c.acc ? ' accent' : '') + '" data-cell="' + esc(c.cell) + '" data-fx="' + esc(c.fx) + '">' +
+    '<span>' + esc(c.lbl) + '</span><strong>' + esc(c.val) + '</strong><small>' + esc(c.sub) + '</small>' + c.delta + '</div>'
+  ).join('');
+
+  const maxCatUb = Math.max(1, ...sim.porCategoria.map(c => Math.max(0, c.ubBase, c.ubSim)));
+  const simBars = sim.porCategoria.map((c, idx) => {
+    const x = 60 + idx * 220;
+    const hB = Math.round((Math.max(0, c.ubBase) / maxCatUb) * 105);
+    const hS = Math.round((Math.max(0, c.ubSim) / maxCatUb) * 105);
+    return '<g>' +
+      '<rect x="' + x + '" y="' + (125 - hB) + '" width="44" height="' + Math.max(2, hB) + '" rx="4" fill="var(--ink)"><title>' + esc(c.categoria) + ' Base: ' + clp(c.ubBase) + '</title></rect>' +
+      '<rect x="' + (x + 52) + '" y="' + (125 - hS) + '" width="44" height="' + Math.max(2, hS) + '" rx="4" fill="var(--rust)"><title>' + esc(c.categoria) + ' Sim.: ' + clp(c.ubSim) + '</title></rect>' +
+      '<text x="' + (x + 48) + '" y="143" text-anchor="middle" font-size="12" fill="#183d36" font-weight="700">' + esc(c.categoria) + '</text>' +
+      '<text x="' + (x + 22) + '" y="' + (119 - hB) + '" text-anchor="middle" font-size="9.5" fill="#183d36">' + (c.ubBase / 1e6).toFixed(1).replace('.', ',') + '</text>' +
+      '<text x="' + (x + 74) + '" y="' + (119 - hS) + '" text-anchor="middle" font-size="9.5" fill="#a54424" font-weight="700">' + (c.ubSim / 1e6).toFixed(1).replace('.', ',') + '</text>' +
+      '</g>';
+  }).join('');
+  $('simChart').innerHTML = '<svg viewBox="0 0 720 155" width="100%" height="155" role="img" aria-label="Comparación utilidad bruta por categoría">' +
+    '<line x1="20" y1="125" x2="700" y2="125" stroke="#cfddd8" stroke-width="1.5"/>' + simBars + '</svg>';
+
+  $('tblSimCat').innerHTML = sim.porCategoria.map(c =>
+    '<tr>' +
+    '<td><b>' + esc(c.categoria) + '</b></td>' +
+    '<td class="num">' + clp(c.ingBase) + '</td>' +
+    '<td class="num"><b>' + clp(c.ingSim) + '</b></td>' +
+    '<td class="num"><b>' + clp(c.ubSim) + '</b></td>' +
+    '<td class="num">' + pct(c.mbSim) + '</td>' +
+    '<td class="num">' + clp(c.gastoFijo) + '</td>' +
+    '<td class="num">' + (c.peIngresos > 0 ? clp(c.peIngresos) : 'No alcanza') + '</td>' +
+    '<td class="num">' + (c.peUnidades > 0 ? c.peUnidades.toLocaleString('es-CL') : '—') + '</td>' +
+    '</tr>'
+  ).join('');
+
+  $('tblSimProd').innerHTML = sim.porProducto.map(p => {
+    const stCls = p.estadoMargen === 'Pérdida unitaria' ? 'st-Critico' : (p.estadoMargen === 'Margen ajustado' ? 'st-Reposicion' : 'st-OK');
+    return '<tr>' +
+      '<td><b>' + esc(p.nombre) + '</b></td>' +
+      '<td>' + esc(p.categoria) + '</td>' +
+      '<td class="num">' + p.uSim.toLocaleString('es-CL') + '</td>' +
+      '<td class="num">' + clp(p.pSim) + '</td>' +
+      '<td class="num">' + clp(p.cSim) + '</td>' +
+      '<td class="num">' + clp(p.ingSim) + '</td>' +
+      '<td class="num"><b>' + clp(p.ubSim) + '</b></td>' +
+      '<td class="num">' + pct(p.mbSim) + '</td>' +
+      '<td class="num">' + (p.peUnidades > 0 ? p.peUnidades.toLocaleString('es-CL') : '—') + '</td>' +
+      '<td class="num">' + (p.peIngresos > 0 ? clp(p.peIngresos) : '—') + '</td>' +
+      '<td><span class="stBadge ' + stCls + '">' + esc(p.estadoMargen) + '</span></td>' +
+      '</tr>';
+  }).join('');
+
+  $('sbSimSummary').innerHTML =
+    '<div style="background:var(--pale);padding:8px 10px;border-radius:8px;margin-bottom:6px">Ingresos: <b>' + clp(sim.sim.ingresos) + '</b></div>' +
+    '<div style="background:#fdf3ef;padding:8px 10px;border-radius:8px;margin-bottom:6px">Ganancia antes de gastos (' + pct(sim.sim.margenBruto) + '): <b>' + clp(sim.sim.utilidadBruta) + '</b></div>' +
+    '<div style="background:#f8fafc;border:1px solid var(--line);padding:8px 10px;border-radius:8px">PE Global: <b>' + clp(sim.sim.peIngresos) + '</b></div>';
+
+  // Revisión CSV
+  $('tblRev').innerHTML = state.revision.length
+    ? state.revision.map(r =>
+      '<tr><td>' + esc(r.ts) + '</td><td><b>' + esc(r.id) + '</b></td><td>' + esc(r.motivo) + '</td><td><code>' + esc(r.crudo) + '</code></td><td>' + esc(r.accion) + '</td></tr>'
+    ).join('')
+    : '<tr><td colspan="5" style="text-align:center;padding:18px;color:var(--muted)">No hay datos por revisar. Toca «Probar datos con errores» para ver cómo funciona.</td></tr>';
+
+  // Alertas sidebar
+  $('sbAlertList').innerHTML = m.alertas.length
+    ? m.alertas.map(a => {
+      const bg = a.estado === 'Crítico' ? '#fee2e2' : '#fef3c7';
+      const bd = a.estado === 'Crítico' ? '#991b1b' : '#b45309';
+      return '<div style="padding:8px 10px;border-radius:8px;background:' + bg + ';border-left:3px solid ' + bd + ';margin-bottom:7px;font-size:.82rem">' +
+        '<b>' + esc(a.estado) + ' · ' + esc(a.nombre) + '</b><br>Stock actual: ' + a.actual + ' (mín. ' + a.stockMin + ') · Reponer ' + a.unidadesReponer + ' u. (' + clp(a.costoRepo) + ')</div>';
+    }).join('')
+    : '<p style="margin:0;font-size:.84rem">Todo el stock está en estado OK (sobre el mínimo).</p>';
+
+  // Render vista correo semanal
+  $('mailRender').innerHTML =
+    '<div style="max-width:620px;margin:6px auto;border:1px solid var(--line);border-radius:12px;overflow:hidden">' +
+    '<div style="background:var(--ink);color:#fff;padding:18px 20px">' +
+    '<div style="font-size:11px;letter-spacing:.1em;opacity:.85">PARA: ' + esc(BASE.correoResumen) + ' · ASUNTO: [' + esc(BASE.marca) + '] Resumen comercial · Utilidad ' + clp(m.kpis.utilidad) + '</div>' +
+    '<h3 style="margin:6px 0 2px;font-size:1.2rem">' + esc(BASE.marca) + ' · Resumen de la semana</h3>' +
+    '<small style="opacity:.88">Con los datos de tu planilla, en pesos sin IVA</small></div>' +
+    '<div style="padding:18px 20px;background:#fff">' +
+    '<div class="split2" style="margin-top:0;margin-bottom:14px">' +
+    '<div style="background:var(--pale);padding:12px;border-radius:10px"><small>INGRESOS ACUMULADOS</small><div style="font-size:1.3rem;font-weight:800">' + clp(m.kpis.ingresos) + '</div></div>' +
+    '<div style="background:#fdf3ef;padding:12px;border-radius:10px"><small style="color:var(--rust)">GANANCIA (' + pct(m.kpis.margenOp) + ')</small><div style="font-size:1.3rem;font-weight:800;color:var(--rust)">' + clp(m.kpis.utilidad) + '</div></div>' +
+    '</div>' +
+    '<p style="margin:0 0 10px;font-size:.88rem"><b>Ganancia final:</b> ' + clp(un.utilidadNetaReal) + ' (' + pct(un.margenNetoReal) + ' tras ' + clp(un.gastosFijosPeriodo) + ' gastos fijos + ' + clp(un.totalComisiones) + ' comisiones). <b>Cuentas por cobrar:</b> ' + clp(cc.totalPendiente) + ' pendiente (' + clp(cc.totalVencido) + ' vencido).</p>' +
+    '<p style="margin:0 0 10px;font-size:.88rem"><b>Estado de stock:</b> ' + m.alertas.length + ' productos requieren reposición (' + clp(totRepo) + ' estimados). <b>Ventas por revisar:</b> ' + state.revision.length + '.</p>' +
+    '<table class="grid"><thead><tr><th>Producto en alerta</th><th>Estado</th><th class="num">Actual / Mín.</th><th class="num">Reposición</th></tr></thead><tbody>' +
+    (m.alertas.map(a => '<tr><td><b>' + esc(a.nombre) + '</b></td><td>' + esc(a.estado) + '</td><td class="num">' + a.actual + ' / ' + a.stockMin + '</td><td class="num">' + clp(a.costoRepo) + '</td></tr>').join('') || '<tr><td colspan="4">Sin alertas de stock.</td></tr>') +
+    '</tbody></table></div></div>';
+}
+
+function initControls() {
+  const periodos = ['Todo', ...MESES, 'T1', 'T2', 'T3', 'T4'];
+  $('fltPeriodo').innerHTML = periodos.map(p => '<option>' + p + '</option>').join('');
+  $('fltCat').innerHTML = ['Todo', ...BASE.categorias].map(c => '<option>' + esc(c) + '</option>').join('');
+  $('fltCanal').innerHTML = ['Todo', ...BASE.canales].map(c => '<option>' + esc(c) + '</option>').join('');
+  $('fltProd').innerHTML = ['Todo', ...BASE.productos.map(p => p.nombre)].map(p => '<option>' + esc(p) + '</option>').join('');
+  $('simCatFilter').innerHTML = ['Todo', ...BASE.categorias].map(c => '<option value="' + esc(c) + '">' + (c === 'Todo' ? 'Todas las categorías' : esc(c)) + '</option>').join('');
+
+  $('inCanal').innerHTML = BASE.canales.map(c => '<option>' + esc(c) + '</option>').join('');
+  $('inProd').innerHTML = BASE.productos.map((p, i) => '<option value="' + i + '">' + esc(p.nombre) + ' (' + clp(p.precio) + ')</option>').join('');
+  $('inPrecio').value = BASE.productos[0].precio;
+  $('inCsv').value = BASE.loteCsvPrueba;
+
+  $('inProd').onchange = () => {
+    const p = BASE.productos[+$('inProd').value || 0];
+    if (p) $('inPrecio').value = p.precio;
+  };
+
+  for (const [id, key] of [['fltPeriodo','periodo'],['fltCat','categoria'],['fltCanal','canal'],['fltProd','producto']]) {
+    $(id).onchange = () => {
+      state.filtros[key] = $(id).value;
+      $('fxCell').textContent = 'Panel!' + (key === 'periodo' ? 'B3' : key === 'categoria' ? 'D3' : key === 'canal' ? 'F3' : 'H3');
+      $('fxExpr').textContent = '"' + $(id).value + '"  /* Filtro dinámico aplicado sobre SUMIFS de Movimientos */';
+      renderAll();
+    };
+  }
+
+  document.querySelectorAll('.sheetTab').forEach(tab => {
+    tab.onclick = () => switchSheet(tab.dataset.sheet);
+  });
+
+  document.querySelectorAll('[data-sbtab]').forEach(btn => {
+    btn.onclick = () => switchSbTab(btn.dataset.sbtab);
+  });
+
+  $('kpiGrid').onclick = e => {
+    const box = e.target.closest('.kpiBox');
+    if (!box) return;
+    $('fxCell').textContent = box.dataset.cell;
+    $('fxExpr').textContent = box.dataset.fx;
+  };
+
+  $('simKpiGrid').onclick = e => {
+    const box = e.target.closest('.kpiBox');
+    if (!box) return;
+    $('fxCell').textContent = box.dataset.cell;
+    $('fxExpr').textContent = box.dataset.fx;
+  };
+
+  function syncSimControls(costo, precio, vol) {
+    state.sim.varCostoPct = Math.max(-50, Math.min(200, Number(costo) || 0));
+    state.sim.varPrecioPct = Math.max(-50, Math.min(200, Number(precio) || 0));
+    state.sim.varVolumenPct = Math.max(-80, Math.min(300, Number(vol) || 0));
+    $('simCostoRange').value = state.sim.varCostoPct;
+    $('simCostoNum').value = state.sim.varCostoPct;
+    $('simPrecioRange').value = state.sim.varPrecioPct;
+    $('simPrecioNum').value = state.sim.varPrecioPct;
+    $('simVolRange').value = state.sim.varVolumenPct;
+    $('simVolNum').value = state.sim.varVolumenPct;
+    $('sbSimCosto').value = state.sim.varCostoPct;
+    $('sbSimPrecio').value = state.sim.varPrecioPct;
+    $('sbSimVol').value = state.sim.varVolumenPct;
+    $('fxCell').textContent = 'Simulador de Márgenes!B4:B6';
+    $('fxExpr').textContent = 'Costo ' + state.sim.varCostoPct + '% | Precio ' + state.sim.varPrecioPct + '% | Volumen ' + state.sim.varVolumenPct + '%';
+    renderAll();
+  }
+
+  for (const [rangeId, numId, key] of [
+    ['simCostoRange', 'simCostoNum', 'varCostoPct'],
+    ['simPrecioRange', 'simPrecioNum', 'varPrecioPct'],
+    ['simVolRange', 'simVolNum', 'varVolumenPct']
+  ]) {
+    $(rangeId).oninput = () => {
+      state.sim[key] = Number($(rangeId).value) || 0;
+      syncSimControls(state.sim.varCostoPct, state.sim.varPrecioPct, state.sim.varVolumenPct);
+    };
+    $(numId).oninput = () => {
+      state.sim[key] = Number($(numId).value) || 0;
+      syncSimControls(state.sim.varCostoPct, state.sim.varPrecioPct, state.sim.varVolumenPct);
+    };
+  }
+
+  $('simCatFilter').onchange = () => {
+    state.sim.categoria = $('simCatFilter').value;
+    renderAll();
+  };
+
+  document.querySelectorAll('.presetBtn').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('.presetBtn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      syncSimControls(btn.dataset.costo, btn.dataset.precio, btn.dataset.vol);
+    };
+  });
+
+  $('btnResetSim').onclick = () => {
+    state.sim.categoria = 'Todo';
+    $('simCatFilter').value = 'Todo';
+    document.querySelectorAll('.presetBtn').forEach(b => b.classList.remove('active'));
+    syncSimControls(0, 0, 0);
+  };
+
+  $('btnSbApplySim').onclick = () => {
+    syncSimControls($('sbSimCosto').value, $('sbSimPrecio').value, $('sbSimVol').value);
+    switchSheet('sim');
+  };
+
+  $('btnGoInvTab').onclick = () => switchSheet('inv');
+  $('btnGoCcTab').onclick = () => switchSheet('cc');
+  $('btnSbCobrosDrafts').onclick = () => {
+    generarBorradoresCobroLocal();
+    renderAll();
+    switchSheet('cc');
+  };
+  $('btnGenDrafts').onclick = () => {
+    generarBorradoresCobroLocal();
+    renderAll();
+  };
+  $('btnResetGf').onclick = () => {
+    state.gastosFijos = JSON.parse(JSON.stringify(BASE.gastosFijosDetalle || []));
+    state.comisionesCanal = JSON.parse(JSON.stringify(BASE.comisionesCanal || []));
+    renderAll();
+  };
+  $('btnAddGf').onclick = () => {
+    const n = state.gastosFijos.length + 1;
+    state.gastosFijos.push({ id: 'GF-' + String(n).padStart(2, '0'), partida: 'Nueva partida fija', categoria: 'Operación', montoMensual: 50000, meses: 12, notas: 'Partida agregada en demo' });
+    renderAll();
+  };
+  $('tblGfDetalle').onchange = e => {
+    const inp = e.target.closest('[data-gf-field]');
+    if (!inp) return;
+    const idx = Number(inp.dataset.idx);
+    const f = inp.dataset.gfField;
+    if (!state.gastosFijos[idx]) return;
+    if (f === 'partida') state.gastosFijos[idx].partida = sanitizeFormula(inp.value);
+    else state.gastosFijos[idx][f] = Math.max(0, Math.round(Number(inp.value) || 0));
+    renderAll();
+  };
+  $('tblGfComisiones').onchange = e => {
+    const inp = e.target.closest('[data-com-idx]');
+    if (!inp) return;
+    const idx = Number(inp.dataset.comIdx);
+    const canalNom = BASE.canales[idx];
+    const tasa = Math.max(0, Math.min(0.5, (Number(inp.value) || 0) / 100));
+    const found = state.comisionesCanal.find(c => c.canal === canalNom);
+    if (found) found.tasa = tasa;
+    else state.comisionesCanal.push({ canal: canalNom, medioPago: 'Personalizado', tasa });
+    renderAll();
+  };
+  $('ccCorte').onchange = () => {
+    state.fechaCorteCobros = $('ccCorte').value || BASE.fechaCorteCobros;
+    renderAll();
+  };
+  $('ccEstadoFlt').onchange = () => {
+    state.filtroEstadoCobros = $('ccEstadoFlt').value || 'Todo';
+    renderAll();
+  };
+  $('tblCc').onchange = e => {
+    const inp = e.target.closest('[data-cc-abono]');
+    if (!inp) return;
+    const idx = Number(inp.dataset.ccAbono);
+    if (!state.cuentasCobrar[idx]) return;
+    const monto = Number(state.cuentasCobrar[idx].monto) || 0;
+    state.cuentasCobrar[idx].abono = Math.max(0, Math.min(monto, Math.round(Number(inp.value) || 0)));
+    renderAll();
+  };
+  $('tblCc').onclick = e => {
+    const btn = e.target.closest('[data-cc-pagar]');
+    if (!btn) return;
+    const idx = Number(btn.dataset.ccPagar);
+    if (!state.cuentasCobrar[idx]) return;
+    state.cuentasCobrar[idx].abono = Number(state.cuentasCobrar[idx].monto) || 0;
+    renderAll();
+  };
+  $('btnResetCc').onclick = () => {
+    state.cuentasCobrar = JSON.parse(JSON.stringify(BASE.cuentasPorCobrar || []));
+    state.fechaCorteCobros = BASE.fechaCorteCobros || '2025-12-20';
+    state.filtroEstadoCobros = 'Todo';
+    $('ccEstadoFlt').value = 'Todo';
+    state.borradoresCobro = [];
+    renderAll();
+  };
+
+  $('tblInv').onchange = e => {
+    const inp = e.target.closest('.invInlineInput');
+    if (!inp) return;
+    const idx = Number(inp.dataset.idx);
+    const field = inp.dataset.invField;
+    if (!state.productosCfg[idx] || !field) return;
+    state.productosCfg[idx][field] = Math.max(0, Math.round(Number(inp.value) || 0));
+    const p = state.productosCfg[idx];
+    const sal = state.movimientos.filter(x => x.producto === p.nombre).reduce((a, x) => a + x.unidades, 0);
+    const st = evalStockEstado(p.entradas - sal, p.stockMin);
+    state.ultimoAvisoStock = st !== 'OK'
+      ? ('Umbral actualizado → ' + p.nombre + ' en estado ' + st + ' (' + (p.entradas - sal) + ' / mín. ' + p.stockMin + ' u.).')
+      : '';
+    renderAll();
+  };
+
+  $('tblInv').onclick = e => {
+    const btn = e.target.closest('[data-reponer]');
+    if (!btn) return;
+    const idx = Number(btn.dataset.reponer);
+    const p = state.productosCfg[idx];
+    if (!p) return;
+    const sal = state.movimientos.filter(x => x.producto === p.nombre).reduce((a, x) => a + x.unidades, 0);
+    const actual = p.entradas - sal;
+    const cant = Math.max(p.lote, p.stockMin - actual + p.lote);
+    p.entradas += cant;
+    state.ultimoAvisoStock = '';
+    renderAll();
+  };
+
+  $('btnResetStock').onclick = () => {
+    state.productosCfg = BASE.productos.map(p => ({ ...p }));
+    state.ultimoAvisoStock = '';
+    renderAll();
+  };
+
+  $('btnAddMov').onclick = () => {
+    const p = BASE.productos[+$('inProd').value || 0];
+    const res = registrarOperacionLocal({
+      id: $('inId').value,
+      fecha: $('inFecha').value,
+      canal: $('inCanal').value,
+      producto: p.nombre,
+      unidades: +$('inUni').value,
+      precio: +$('inPrecio').value
+    });
+    const msg = $('msgSidebar');
+    msg.hidden = false;
+    msg.className = 'toast ' + (res.ok ? 'ok' : 'err');
+    msg.textContent = res.ok ? ('Venta registrada: ' + res.id + ' (' + clp(res.ingreso) + ').' + (res.estadoStock && res.estadoStock !== 'OK' ? ' ⚠️ Stock ' + res.estadoStock + ' (' + res.stockNuevo + ' u.).' : ' Panel e Inventario actualizados.')) : res.motivo;
+    if (res.ok) $('inId').value = '';
+    renderAll();
+  };
+
+  $('btnTestDup').onclick = () => {
+    const existente = state.movimientos[0]?.id || 'BRU-202501-001';
+    $('inId').value = existente;
+    $('btnAddMov').click();
+  };
+
+  function runCsvDemo() {
+    switchSbTab('csv');
+    const r = importarCsvLocal($('inCsv').value);
+    const box = $('msgCsvSb');
+    box.hidden = false;
+    box.className = 'toast ok';
+    box.textContent = 'Ventas agregadas: ' + r.insertadas + ' · Repetidas: ' + r.duplicadas + ' · Por revisar: ' + r.rechazadas;
+    renderAll();
+    switchSheet('rev');
+  }
+
+  $('btnImportCsv').onclick = runCsvDemo;
+  $('btnQuickCsv').onclick = runCsvDemo;
+  $('btnRunDirtyHere').onclick = runCsvDemo;
+  $('btnVerCorreo').onclick = () => switchSheet('mail');
+
+  $('btnToggleSb').onclick = () => {
+    const hidden = $('sidebar').hidden = !$('sidebar').hidden;
+    $('workspace').classList.toggle('noSidebar', hidden);
+    $('btnToggleSb').setAttribute('aria-expanded', String(!hidden));
+  };
+
+  $('btnResetTodo').onclick = () => {
+    resetState();
+    ['fltPeriodo','fltCat','fltCanal','fltProd','ccEstadoFlt'].forEach(id => { $(id).value = 'Todo'; });
+    $('simCatFilter').value = 'Todo';
+    ['simCostoRange','simCostoNum','simPrecioRange','simPrecioNum','simVolRange','simVolNum','sbSimCosto','sbSimPrecio','sbSimVol'].forEach(id => { $(id).value = 0; });
+    document.querySelectorAll('.presetBtn').forEach(b => b.classList.remove('active'));
+    $('fxCell').textContent = 'Panel!D6';
+    $('fxExpr').textContent = '=A6-B6-C6  /* Utilidad operacional descontando costos directos y gastos comunes asignados */';
+    $('msgSidebar').hidden = true;
+    $('msgCsvSb').hidden = true;
+    renderAll();
+    switchSheet('panel');
+  };
+
+  $('btnExportCsv').onclick = () => {
+    const m = compute();
+    const act = m.rows.filter(r => r.activo === 1);
+    const lines = ['id;fecha;mes;canal;producto;categoria;unidades;precio;ingreso;costo_directo;gasto_asignado;utilidad'];
+    for (const r of act) {
+      lines.push([sanitizeFormula(r.id), sanitizeFormula(r.fecha), sanitizeFormula(r.mes), sanitizeFormula(r.canal), sanitizeFormula(r.producto), sanitizeFormula(r.categoria), r.unidades, r.precio, Math.round(r.ingreso), Math.round(r.costoDirecto), Math.round(r.gastoAsignado), Math.round(r.utilidad)].join(';'));
+    }
+    const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = BASE.marca + '-filtrado.csv';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
+}
+
+function switchSheet(name) {
+  document.querySelectorAll('.sheetTab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.sheet === name)));
+  ['panel','movs','inv','sim','gf','cc','rev','mail','code'].forEach(s => { $('sheet-' + s).hidden = s !== name; });
+}
+
+function switchSbTab(name) {
+  document.querySelectorAll('[data-sbtab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.sbtab === name)));
+  ['venta','csv','stock','sim','cobros'].forEach(s => { $('sbtab-' + s).hidden = s !== name; });
+}
+
+resetState();
+initControls();
+renderAll();
+</script>
+<style>
+:root{--guia:0px}
+body{padding-bottom:var(--guia)!important}
+html{scroll-padding-bottom:var(--guia)}
+#guia{position:fixed;z-index:80;left:0;right:0;bottom:0;box-sizing:border-box;padding:12px clamp(16px,3vw,40px);background:#fffefa;color:#25241e;border-top:1px solid #25241e40;font:15px/1.4 "Segoe UI",system-ui,sans-serif;text-align:left;display:grid;grid-template-columns:auto 1fr auto;gap:4px 24px;align-items:center}
+#guia[hidden],#guiaAbrir[hidden]{display:none!important}
+#guia small{color:#5b534d;font:13px/1.4 "Segoe UI",system-ui,sans-serif;letter-spacing:0;text-transform:none;margin:0;white-space:nowrap}
+#guia .txt{display:block}
+#guia strong{display:block;font-size:16px;color:#25241e}
+#guia p{margin:0;font-size:15px;line-height:1.4;color:#25241e;max-width:none}
+#guia .bot{display:flex;gap:8px;align-items:center}
+#guia button{font:600 14px/1 "Segoe UI",system-ui,sans-serif;min-height:42px;padding:0 16px;border-radius:21px;border:1px solid #25241e55;background:#fffefa;color:#25241e;cursor:pointer;white-space:nowrap}
+#guia .sig{background:#25241e;color:#fff}
+#guia .fin{border-color:transparent;text-decoration:underline;padding:0 6px}
+#guiaAbrir{font:600 14px/1 "Segoe UI",system-ui,sans-serif;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid #25241e55;background:#fffefa;color:#25241e;cursor:pointer;white-space:nowrap}
+#guia button:focus-visible,#guiaAbrir:focus-visible{outline:3px solid #1c5fd4;outline-offset:2px}
+.guiaFoco{outline:3px solid #1c5fd4!important;outline-offset:4px!important}
+@media(max-width:760px){#guia{grid-template-columns:1fr;gap:4px;padding:12px 16px}#guia .bot{margin-top:6px}#guia .fin{margin-left:auto}}
+@media print{#guia,#guiaAbrir{display:none}}
+</style>
+<section id="guia" aria-label="Guía de la demo" hidden><small></small><div class="txt"><strong></strong><p aria-live="polite"></p></div><div class="bot"><button type="button" class="atr"></button><button type="button" class="sig"></button><button type="button" class="fin"></button></div></section>
+<button type="button" id="guiaAbrir" hidden></button>
+<script>
+(()=>{
+const pasos=[
+{t:'Mira cómo va el negocio',x:'Aquí están las ventas, los gastos y la ganancia. Cambia un filtro y los números se actualizan.',en:'#sheet-panel .filtersBar',antes(){document.querySelector('[data-sheet=panel]').click()}},
+{t:'Registra una venta',x:'Elige un producto, escribe las unidades y toca «Guardar venta». Se suma sola al resumen.',en:'#btnAddMov',antes(){const b=document.getElementById('btnToggleSb');if(b.getAttribute('aria-expanded')!=='true')b.click();document.querySelector('[data-sbtab=venta]').click()}},
+{t:'Prueba datos con errores',x:'Toca este botón. Las ventas repetidas o mal escritas quedan aparte para que las revises.',en:'#btnQuickCsv'},
+{t:'Revisa qué falta',x:'En «Stock» ves lo que hay que reponer.',en:'#sheet-inv table',antes(){document.querySelector('[data-sheet=inv]').click()}}
+],g=document.getElementById('guia'),ab=document.getElementById('guiaAbrir'),q=s=>g.querySelector(s)
+const en=()=>typeof LANG!=='undefined'&&LANG==='en',tx=t=>Array.isArray(t)?t[en()?1:0]:t
+let i=0,foco=null
+const limpiar=()=>{foco&&foco.classList.remove('guiaFoco');foco=null}
+const textos=()=>{const p=pasos[i],u=i===pasos.length-1
+ q('small').textContent=tx(['Guía · Paso ','Guide · Step '])+(i+1)+tx([' de ',' of '])+pasos.length
+ q('strong').textContent=tx(p.t);q('p').textContent=tx(p.x)
+ q('.atr').textContent=tx(['Atrás','Back']);q('.atr').hidden=!i;q('.atr').style.display=i?'':'none'
+ q('.sig').textContent=u?tx(['Listo','Done']):tx(['Siguiente','Next'])
+ q('.fin').textContent=tx(['Cerrar guía','Close']);q('.fin').style.display=u?'none':''
+ ab.textContent=tx(['Ver guía','Show guide']);g.setAttribute('aria-label',tx(['Guía de la demo','Demo guide']))}
+const ubicar=()=>document.documentElement.style.setProperty('--guia',g.hidden?'0px':Math.ceil(g.getBoundingClientRect().height)+'px')
+document.querySelector('.menuActions').append(ab)
+const paso=(n,mover)=>{i=n;limpiar();const p=pasos[i];try{p.antes&&p.antes()}catch(e){}
+ textos();g.hidden=false;ab.hidden=true;ubicar()
+ setTimeout(()=>{foco=[...document.querySelectorAll(p.en)].find(e=>e.getClientRects().length)||null
+  if(!foco)return
+  foco.classList.add('guiaFoco')
+  const c=foco.getBoundingClientRect(),oculto=c.top<0||c.bottom>innerHeight-g.offsetHeight-8
+  if((mover||oculto)&&getComputedStyle(foco).position!=='fixed'&&!foco.closest('#floatWidget'))foco.scrollIntoView({block:'center'})},90)}
+const cerrar=()=>{limpiar();g.hidden=true;ab.hidden=false;ubicar();ab.focus({preventScroll:true})}
+q('.atr').onclick=()=>paso(i-1,true)
+q('.sig').onclick=()=>i<pasos.length-1?paso(i+1,true):cerrar()
+q('.fin').onclick=cerrar
+ab.onclick=()=>{paso(0,true);q('.sig').focus({preventScroll:true})}
+document.addEventListener('click',e=>{if(e.target.closest('#btnLangEs,#btnLangEn'))setTimeout(textos,0); setTimeout(ubicar,60)})
+addEventListener('resize',ubicar)
+textos();paso(0,false)
+})()
+</script>
+</body>
+</html>
