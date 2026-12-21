@@ -273,6 +273,10 @@ form div .copy{margin:10px 0 0;display:flex}
 
 .studio details .cta+.detalle{margin-left:18px}
 @media(max-width:420px){.studio details .cta+.detalle{display:flex;margin-left:0}}
+
+#medida>.cta{margin:0 10px 10px 0}
+.studio #medida .cta.linea{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.studio #medida .cta.linea:hover{background:var(--ink);color:var(--bg)}
 .pag h1{font-size:clamp(40px,5.2vw,78px);font-weight:900;letter-spacing:-.065em;line-height:1;margin:18px 0 22px}
 .pag .inicio{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5vw,76px);align-items:center;padding:clamp(34px,5vw,72px) 0}
 .pag .inicio p{font-size:clamp(18px,1.45vw,21px);line-height:1.5;max-width:34em}
@@ -303,5 +307,31 @@ form div .copy{margin:10px 0 0;display:flex}
 .pag .otros a{min-height:44px;display:inline-flex;align-items:center;text-decoration:underline;text-underline-offset:5px}
 .pag .otros b{width:100%}
 @media(max-width:760px){.pag .inicio,.pag .dos{grid-template-columns:1fr}.pag .botones .cta{width:100%}.pag header nav{justify-content:flex-start;gap:28px}}
+.pag .portadilla{padding:clamp(34px,5vw,72px) 0}
+.pag .portadilla p{font-size:clamp(18px,1.45vw,21px);max-width:36em}
+.pag .packs{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.pag .pack{display:flex;flex-direction:column;align-items:flex-start;border:2px solid var(--ink);border-radius:10px;padding:24px;min-width:0}
+.pag .pack:has([aria-pressed=true]){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 6%,var(--bg))}
+.pag .pack p{margin:10px 0 14px;font-size:17px;color:var(--muted)}
+.pag .pack ul{margin:0 0 20px;padding-left:20px;font-size:17px;line-height:1.6}
+.pag .pack .fila{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;margin-top:auto}
+.pag .pack a{min-height:44px;display:inline-flex;align-items:center;font-weight:600;color:var(--accent);text-decoration:underline;text-underline-offset:5px}
+.pag form{display:block;margin:0}
+.pag fieldset{border:0;padding:0;margin:0 0 34px;min-width:0}
+.pag legend{padding:0;margin-bottom:12px;font-weight:750;font-size:clamp(20px,1.9vw,28px);letter-spacing:-.035em}
+.pag .opciones{display:grid;grid-template-columns:1fr 1fr;gap:0 clamp(26px,5vw,76px)}
+.pag form .opciones label{display:flex;align-items:flex-start;gap:14px;border-top:1px solid var(--line);padding:15px 0;min-height:56px;cursor:pointer;font-size:18px;line-height:1.35}
+.pag .opciones input{appearance:none;flex:none;width:26px;height:26px;margin:0;border:2px solid var(--ink);border-radius:6px;background:var(--bg);cursor:pointer}
+.pag .opciones input:checked{border-color:var(--accent);background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/20px no-repeat}
+.pag .opciones input:focus-visible,.pag textarea:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.pag .opciones small{font:inherit;font-size:16px;letter-spacing:inherit;text-transform:none;color:var(--muted);margin-top:2px}
+.pag form .caja{display:grid;gap:8px;font-weight:600;max-width:46em}
+.pag .resumen{margin:26px 0 0;padding:18px 22px;border-left:4px solid var(--accent);background:color-mix(in srgb,var(--accent) 6%,var(--bg));font-size:18px}
+.pag form .botones{margin-top:20px}
+.studio.pag form .cta{background:var(--accent);color:#fff}
+.studio.pag form .cta.linea{background:transparent;color:var(--ink)}
+.pag form .botones+p{font-size:15px;color:var(--muted)}
+@media(max-width:760px){.pag .packs,.pag .opciones{grid-template-columns:1fr}.pag .pack{padding:20px}}
+.pag textarea{font-weight:400}
 body.studio{--ink:#191918;--bg:#fff9e9;--accent:#243bf0}</style></head>
 <body class="studio pag" id="top"><header class="wrap"><a class="brand" href="/" aria-label="Dito Labs, ir al inicio"><svg class="flower" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><ellipse fill="#243bf0" rx="14" ry="34" cx="60" cy="35" transform="rotate(0 60 60)"/><ellipse fill="#243bf0" rx="14" ry="34" cx="60" cy="35" transform="rotate(30 60 60)"/><ellipse fill="#243bf0" rx="14" ry="34" cx="60" cy="35" transform="rotate(60 60 60)"/><ellipse fill="#243bf0" rx="14" ry="34" cx="60" cy="35" transform="rotate(90 60 60)"/><ellipse fill="#243bf0" rx="14" ry="34" cx="60" cy="35" transform="rotate(120 60 60)"/><ellipse fill="#243bf0" rx="14" ry="34" cx="60" cy="35" transform="rotate(150 60 60)"/><ellipse fill="#243bf0" rx="14" ry="34" cx="60" cy="35" transform="rotate(180 60 60)"/><ellipse fill="#243bf0" rx="14" ry="34" cx="60" cy="35" transform="rotate(210 60 60)"/><ellipse fill="#243bf0" rx="14" ry="34" cx="60" cy="35" transform="rotate(240 60 60)"/><ellipse fill="#243bf0" rx="14" ry="34" cx="60" cy="35" transform="rotate(270 60 60)"/><ellipse fill="#243bf0" rx="14" ry="34" cx="60" cy="35" transform="rotate(300 60 60)"/><ellipse fill="#243bf0" rx="14" ry="34" cx="60" cy="35" transform="rotate(330 60 60)"/><path d="M36 67Q60 101 84 67" fill="none" stroke="#fff9e9" stroke-width="7" stroke-linecap="round"/><g fill="#fff9e9"><ellipse cx="47" cy="49" rx="6" ry="11"/><ellipse cx="73" cy="49" rx="6" ry="11"/></g></svg>DL.</a><nav><a href="/#proyectos">Proyectos</a><a href="/#servicios">Servicios</a></nav><div class="actions"><a class="cta" href="/#contacto">Hablemos ↘</a></div></header><main><section class="wrap block" style="border:0"><h1>Esta página no está.</h1><p class="nota">Puede que haya cambiado de dirección. Desde el inicio llegas a todo.</p><p class="nota" lang="en">This page doesn’t exist or has moved.</p><div class="botones"><a class="cta" href="/">Ir al inicio</a><a class="cta linea" href="/en/" lang="en">Go to home page</a></div></section></main></body></html>
