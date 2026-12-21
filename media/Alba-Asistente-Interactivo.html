@@ -1906,7 +1906,7 @@ function construirNodoMensajeBot(res, enWidgetFlotante) {
         '<b>' + lblDrawerTitle + '</b>' +
         '<div style="color:var(--muted);font-size:12px;margin-top:2px">' +
           (PERFIL.esDemo
-            ? (en ? 'Local demo simulation · Saved locally in Metrics/CSV without real sends. Do not send clinical data or photos.' : 'Simulación local en modo demo · Se guarda en Métricas/CSV sin envíos reales. No envíes antecedentes clínicos sensibles ni fotos.')
+            ? (en ? 'Use fictional details. Requests stay local and are not sent. Do not send clinical data or photos.' : 'Prueba con datos ficticios. La solicitud se guarda localmente y queda sin enviar. No envíes antecedentes clínicos sensibles ni fotos.')
             : (en ? 'Saves contact lead for scheduling (Chile Law 19.628 / 21.719). Do not send clinical records or photos.' : 'Tus datos de contacto se usan solo para coordinar tu atención (Ley 19.628 / 21.719). No envíes antecedentes clínicos ni fotos.')) +
         '</div>' +
         '<div class="evalGrid">' +
@@ -1915,7 +1915,7 @@ function construirNodoMensajeBot(res, enWidgetFlotante) {
           '<div><label>' + (en ? 'Preferred day' : 'Día preferido') + '<select data-ev-dia><option>' + (en ? 'Next business day' : 'Próximo día hábil') + '</option><option>' + (en ? 'This week' : 'Esta semana') + '</option><option>' + (en ? 'Saturday morning' : 'Sábado mañana') + '</option></select></label></div>' +
           '<div><label>' + (en ? 'Time slot' : 'Jornada') + '<select data-ev-jornada><option>' + (en ? 'Morning (10:00 - 13:30)' : 'Mañana (10:00 - 13:30)') + '</option><option>' + (en ? 'Afternoon (15:00 - 19:00)' : 'Tarde (15:00 - 19:00)') + '</option></select></label></div>' +
         '</div>' +
-        '<button type="button" class="waBtn" data-confirm-eval>' + (en ? 'Save lead & prepare request' : 'Registrar lead y preparar solicitud') + '</button>' +
+        '<button type="button" class="waBtn" data-confirm-eval>' + (en ? 'Prepare my request' : 'Preparar mi solicitud') + '</button>' +
         '<div data-eval-out hidden style="margin-top:9px"></div>' +
       '</div>';
 
@@ -2591,15 +2591,7 @@ function init() {
   aplicarPerfilActivo(PERFIL_INICIAL, false);
   renderMetricas();
 
-  if (location.protocol.startsWith('http')) {
-    fetch('/api/salud').then(r => r.ok ? r.json() : null).then(d => {
-      if (d && d.ok) {
-        usarApi = true;
-        modoServidorTexto = d.modo || 'rag-local-determinista';
-        aplicarIdiomaUi();
-      }
-    }).catch(() => {});
-  }
+
 }
 
 init();
