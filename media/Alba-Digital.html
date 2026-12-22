@@ -2,7 +2,7 @@
 <html lang="es-CL">
 <head>
 <link rel="icon" href="data:,">
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer">
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7eTnrXnEMoNsmL3Y5PKyenxCbaiCAIyqSj8AMGo9wJE=' 'sha256-sKhIe1x5d8yjGmqtDNM9N4N1u+R02t/rRnTWFz+EeRg=' 'sha256-A3XeE484amvs/NNwR7iVkFELTlPTfjvN8V48y9L5G0o=' 'sha256-/Sh1RjCYEit+L2ZRxmH0k8hby7ZKSH0OvPCFMtApGsY='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#faf8f4">
 <title>Alba · Estudio de estética facial en Providencia | Demo</title>
@@ -273,8 +273,8 @@ button.appointment:hover{background:#fbf5ef}
 <a href="#inicio" class="brand" aria-label="Alba, inicio"><span data-icon="flower"></span>alba.</a>
 <nav id="menu"><a href="#tratamientos">Tratamientos</a><a href="#zonas">Guía facial</a><a href="#equipo">El estudio</a><a href="#preguntas">Preguntas</a><a href="#contacto">Contacto</a><a href="#admin" class="proLink">Panel demo ↗</a></nav>
 <div class="actions">
-<button class="plain" id="mine" onclick="manage()"><i data-icon="clock"></i>Mi cita</button>
-<button class="primary" onclick="book()"><i data-icon="calendar"></i>Agendar<span> evaluación</span></button>
+<button class="plain" id="mine" data-click="0"><i data-icon="clock"></i>Mi cita</button>
+<button class="primary" data-click="1"><i data-icon="calendar"></i>Agendar<span> evaluación</span></button>
 <button class="plain" id="toggle" aria-controls="menu" aria-label="Menú" aria-expanded="false"><i data-icon="menu"></i></button>
 </div></header>
 <main id="principal">
@@ -283,9 +283,9 @@ button.appointment:hover{background:#fbf5ef}
 <div class="overline">Demo ficticia · Estética facial</div>
 <h1>Tu rostro,<br><em>tu esencia.</em></h1>
 <p>Tratamientos inyectables con un enfoque personal. Cuéntanos qué te gustaría cambiar y qué quieres conservar.</p>
-<div class="actions"><button class="primary" onclick="book()">Agendar evaluación <i data-icon="arrow"></i></button><button class="text" onclick="cotizar()">Cotizar ahora <i data-icon="arrow"></i></button></div>
+<div class="actions"><button class="primary" data-click="1">Agendar evaluación <i data-icon="arrow"></i></button><button class="text" data-click="2">Cotizar ahora <i data-icon="arrow"></i></button></div>
 </div>
-<button id="first" onclick="book();if(draft)jump()"><i data-icon="calendar"></i><span><small>Próxima evaluación</small><b id="soon"></b></span><i data-icon="up"></i></button>
+<button id="first" data-click="3"><i data-icon="calendar"></i><span><small>Próxima evaluación</small><b id="soon"></b></span><i data-icon="up"></i></button>
 </section>
 <div class="ribbon"><span><i data-icon="clock"></i>Evaluación de 20 minutos</span><span><i data-icon="flower"></i>Primera consulta sin costo</span><span><i data-icon="pin"></i>Providencia, Santiago</span></div>
 <section id="tratamientos">
@@ -304,19 +304,19 @@ button.appointment:hover{background:#fbf5ef}
 <li><h3>Revisamos opciones</h3>Te explicamos alternativas, riesgos y precios. Puedes llevarte el presupuesto y decidir con calma.</li>
 <li><h3>Coordinamos tu cita</h3>Si hay indicación profesional y decides continuar, reservamos otra fecha para el procedimiento.</li>
 <li><h3>Seguimos en contacto</h3>Recibes indicaciones de cuidado y acordamos cuándo revisar tu evolución.</li></ol></section>
-<section id="equipo" class="split"><div class="studio portrait" role="img" aria-label="Retrato ilustrativo de Emilia"></div><div><div class="overline">Quién te recibe</div><h2>Hola, soy <em>Emilia.</em></h2><p class="quote">“Siempre empiezo con una pregunta. ¿Qué es lo que más te gusta de tu rostro?”</p><p>En Alba te acompaño en tu primera visita. Frente al espejo, podemos conversar sobre lo que buscas y revisar tus opciones sin apuro.</p><button class="text" onclick="book()">Reservar primera visita <i data-icon="arrow"></i></button><small>Perfil ficticio · Imagen generada con IA</small></div></section>
+<section id="equipo" class="split"><div class="studio portrait" role="img" aria-label="Retrato ilustrativo de Emilia"></div><div><div class="overline">Quién te recibe</div><h2>Hola, soy <em>Emilia.</em></h2><p class="quote">“Siempre empiezo con una pregunta. ¿Qué es lo que más te gusta de tu rostro?”</p><p>En Alba te acompaño en tu primera visita. Frente al espejo, podemos conversar sobre lo que buscas y revisar tus opciones sin apuro.</p><button class="text" data-click="1">Reservar primera visita <i data-icon="arrow"></i></button><small>Perfil ficticio · Imagen generada con IA</small></div></section>
 <section id="galeria"><div class="overline">Providencia, Santiago</div><h2>Dentro de <em>Alba.</em></h2>
-<div class="pair"><button class="studio reception" onclick="gallery(1)">Recepción<i data-icon="expand"></i></button><button class="studio room" onclick="gallery(2)">Sala de atención<i data-icon="expand"></i></button></div></section>
-<section id="preguntas" class="split"><div><div class="overline">Antes de tu visita</div><h2>Preguntas <em>frecuentes</em></h2><button class="text" onclick="whatsapp()">Consultar por WhatsApp <i data-icon="up"></i></button></div>
+<div class="pair"><button class="studio reception" data-click="4">Recepción<i data-icon="expand"></i></button><button class="studio room" data-click="5">Sala de atención<i data-icon="expand"></i></button></div></section>
+<section id="preguntas" class="split"><div><div class="overline">Antes de tu visita</div><h2>Preguntas <em>frecuentes</em></h2><button class="text" data-click="6">Consultar por WhatsApp <i data-icon="up"></i></button></div>
 <div><details open><summary>¿Qué elijo para mi primera visita?</summary><p>Si tienes dudas, elige «Evaluación inicial». También puedes indicar un tratamiento específico para orientar la conversación.</p></details>
 <details><summary>¿Qué incluye la evaluación?</summary><p>Una conversación presencial de 20 minutos sin costo para conocer tus objetivos y revisar alternativas. El procedimiento se cotiza y agenda por separado.</p></details>
 <details><summary>¿Cómo se determina el precio final?</summary><p>Los precios del catálogo son valores iniciales de ejemplo en pesos chilenos. El presupuesto depende de las zonas y del plan que acuerdes con el profesional.</p></details>
-<details><summary>¿Cómo cambio o cancelo mi hora?</summary><p>Abre «Mi cita» desde el mismo navegador. Puedes elegir una nueva fecha o cancelar la reserva de muestra. Tu hora actual se mantiene hasta que confirmes el cambio.</p><button class="text" onclick="manage()">Abrir mi cita →</button></details>
+<details><summary>¿Cómo cambio o cancelo mi hora?</summary><p>Abre «Mi cita» desde el mismo navegador. Puedes elegir una nueva fecha o cancelar la reserva de muestra. Tu hora actual se mantiene hasta que confirmes el cambio.</p><button class="text" data-click="0">Abrir mi cita →</button></details>
 <details><summary>¿Se guardan mis datos?</summary><p>La demo guarda la agenda y el catálogo en este navegador si permite almacenamiento local. La cita web se identifica como Visitante web en el panel de muestra. Usa solo datos ficticios.</p></details></div></section>
-<section id="contacto"><div><div class="overline">Contacto</div><h2>Tu primera <em>visita</em></h2><p>Providencia, Santiago de Chile<br><span id="weekly"></span></p></div><div class="actions"><button class="primary" onclick="book()">Agendar evaluación <i data-icon="arrow"></i></button><button class="text" onclick="whatsapp()">WhatsApp <i data-icon="up"></i></button></div></section>
+<section id="contacto"><div><div class="overline">Contacto</div><h2>Tu primera <em>visita</em></h2><p>Providencia, Santiago de Chile<br><span id="weekly"></span></p></div><div class="actions"><button class="primary" data-click="1">Agendar evaluación <i data-icon="arrow"></i></button><button class="text" data-click="6">WhatsApp <i data-icon="up"></i></button></div></section>
 </main>
-<footer><a class="brand" href="#inicio">alba.</a><span>Demo de portafolio · Diego Ulloa<br>Estudio ficticio, imágenes generadas y precios de muestra.<br><button class="text" onclick="demoEvidence()">Cómo funciona ↗</button></span><a href="#inicio">Volver arriba ↑</a><a href="#admin" class="proLink">Panel profesional ↗</a></footer><div id="backoffice" hidden></div><div id="toast" role="status" hidden></div>
-<dialog id="modal" aria-label="Alba"><button class="x" aria-label="Cerrar" onclick="modal.close()"><i data-icon="x"></i></button><div id="content"></div></dialog>
+<footer><a class="brand" href="#inicio">alba.</a><span>Demo de portafolio · Diego Ulloa<br>Estudio ficticio, imágenes generadas y precios de muestra.<br><button class="text" data-click="7">Cómo funciona ↗</button></span><a href="#inicio">Volver arriba ↑</a><a href="#admin" class="proLink">Panel profesional ↗</a></footer><div id="backoffice" hidden></div><div id="toast" role="status" hidden></div>
+<dialog id="modal" aria-label="Alba"><button class="x" aria-label="Cerrar" data-click="8"><i data-icon="x"></i></button><div id="content"></div></dialog>
 <script>const services=[
 ['Bótox','149.990','Frente y ojos','Expresión','Consulta por toxina botulínica para las líneas de expresión de la frente, el entrecejo y el contorno de los ojos.','¿Qué gestos quiero conservar al sonreír o levantar las cejas?'],
 ['Ácido hialurónico','199.990','Labios','Perfil y volumen','Revisamos la forma y la proporción de tus labios y conversamos sobre definición y volumen.','¿Qué diferencia hay entre definir el borde y aportar volumen?'],
@@ -461,7 +461,7 @@ function refresh(){
 function book(i=general,edit=false){
  refresh()
  const date=edit&&saved&&saved.date>=start&&saved.date<=end&&available(saved.date).length?saved.date:firstFree(start)
- if(!date){draft=null;return show('Sin disponibilidad','<div class="panel"><small>Alba · Demo</small><h2>Sin horas disponibles</h2><p>No hay cupos en los próximos 90 días. Puedes consultar por nuevas fechas.</p><button class="primary" onclick="whatsapp()">Consultar por WhatsApp</button></div>')}
+ if(!date){draft=null;return show('Sin disponibilidad','<div class="panel"><small>Alba · Demo</small><h2>Sin horas disponibles</h2><p>No hay cupos en los próximos 90 días. Puedes consultar por nuevas fechas.</p><button class="primary" data-click="6">Consultar por WhatsApp</button></div>')}
  draft={i:published(i)?i:general,date,time:''}
  month=date.slice(0,7)+'-01'
  calendar()
@@ -470,7 +470,7 @@ function book(i=general,edit=false){
 function catalogView(){
  $('filters').replaceChildren();$('zones').replaceChildren()
  tabs('filters',['Todos','Expresión','Perfil y volumen','Piel'],(k,name)=>{
- $('grid').innerHTML=services.map(([title,price,zone,group],i)=>i===general||!published(i)||k&&group!==name?'':'<button class="card" onclick="detail('+i+')">'+pic(i)+'<small>'+zone+'</small><h3>'+title+'</h3><span class="price">Desde $'+price+' CLP</span></button>').join('')||'<p>No hay tratamientos disponibles en esta categoría.</p>'
+ $('grid').innerHTML=services.map(([title,price,zone,group],i)=>i===general||!published(i)||k&&group!==name?'':'<button class="card" data-click="9" data-v="'+i+'">'+pic(i)+'<small>'+zone+'</small><h3>'+title+'</h3><span class="price">Desde $'+price+' CLP</span></button>').join('')||'<p>No hay tratamientos disponibles en esta categoría.</p>'
 })
 
  const ids=services.map((_,i)=>i).filter(i=>published(i)&&i!==general).concat(general)
@@ -488,11 +488,11 @@ catalogView()
 refresh()
 function detail(i){
  const [name,price,zone,,info,q]=services[i]
- show(name,'<div class="detailPic">'+pic(i)+'</div><div class="panel"><small>'+zone+'</small><h2>'+name+'</h2><b>Desde $'+price+' CLP</b><p>'+info+'</p><div class="note"><small>Para conversar en consulta</small>'+q+'</div><p>La evaluación es gratuita. El procedimiento se cotiza y agenda por separado.</p><button class="primary" onclick="book('+i+')">Agendar evaluación '+icon('arrow')+'</button><button class="text qdetail" onclick="cotizar('+i+')">Cotizar este tratamiento →</button></div>','detail')
+ show(name,'<div class="detailPic">'+pic(i)+'</div><div class="panel"><small>'+zone+'</small><h2>'+name+'</h2><b>Desde $'+price+' CLP</b><p>'+info+'</p><div class="note"><small>Para conversar en consulta</small>'+q+'</div><p>La evaluación es gratuita. El procedimiento se cotiza y agenda por separado.</p><button class="primary" data-click="10" data-v="'+i+'">Agendar evaluación '+icon('arrow')+'</button><button class="text qdetail" data-click="11" data-v="'+i+'">Cotizar este tratamiento →</button></div>','detail')
 }
 function gallery(i){
  const room=i===2?'Sala de atención':'Recepción'
- show(room,'<div class="panel"><h3>'+room+'</h3><div class="studio '+(i===2?'room':'reception')+'"></div><button class="text" onclick="gallery('+(3-i)+')">'+(i===2?'Ver recepción':'Ver sala de atención')+' '+icon('arrow')+'</button></div>')
+ show(room,'<div class="panel"><h3>'+room+'</h3><div class="studio '+(i===2?'room':'reception')+'"></div><button class="text" data-click="12" data-v="'+(3-i)+'">'+(i===2?'Ver recepción':'Ver sala de atención')+' '+icon('arrow')+'</button></div>')
 }
 function options(i){return [general,...services.map((_,k)=>k).filter(k=>k!==general&&(published(k)||k===i))].map(k=>'<option value="'+k+'" '+(i===k?'selected':'')+'>'+services[k][0]+'</option>').join('')}
 function whatsapp(){
@@ -512,21 +512,21 @@ function steps(n){
 function side(){
  return `<aside><small>Alba · Agenda de muestra</small><h2>${saved?'Cambiar mi cita':'Agenda tu visita'}</h2>
  <div class="host"><div class="studio portrait"></div><div><b>Emilia</b><br>Estudio Alba</div></div>
- <label>Motivo de consulta<select id="service" onchange="draft.i=Number(this.value)">${options(draft.i)}</select></label>
+ <label>Motivo de consulta<select id="service" data-change="13">${options(draft.i)}</select></label>
  <div class="facts"><span>${icon('clock')}20 minutos · Sin costo</span><span>${icon('pin')}Presencial en Providencia</span></div>
  <p>La hora corresponde a una evaluación inicial. El procedimiento se agenda por separado.</p>
  ${saved?'<div class="prior">Cita actual · <b>'+dayText(saved.date)+' · '+saved.time+'</b> · Se conserva hasta confirmar el cambio.</div>':''}</aside>`
 }
 function calendar(){
  show('Agenda de evaluación',side()+`<div class="planner">${steps(0)}
- <div class="row planTitle"><h3>Elige día y hora</h3><button class="jump" onclick="jump()">Primera hora libre</button></div>
+ <div class="row planTitle"><h3>Elige día y hora</h3><button class="jump" data-click="14">Primera hora libre</button></div>
  <div class="schedule">
- <div class="dates"><div class="row"><button class="monthNav" id="prev" aria-label="Mes anterior" onclick="changeMonth(-1)">${icon('left')}</button><b id="month" aria-live="polite"></b><button class="monthNav" id="next" aria-label="Mes siguiente" onclick="changeMonth(1)">${icon('right')}</button></div>
+ <div class="dates"><div class="row"><button class="monthNav" id="prev" aria-label="Mes anterior" data-click="15">${icon('left')}</button><b id="month" aria-live="polite"></b><button class="monthNav" id="next" aria-label="Mes siguiente" data-click="16">${icon('right')}</button></div>
  <div id="days" role="group" aria-label="Días disponibles"></div>
  <div class="legend"><span>Disponible</span><span>Sin cupos</span></div>
  <p>Hora de Santiago de Chile</p></div>
  <div id="slots" aria-live="polite"></div></div>
- <div class="bar"><div id="picked" aria-live="polite"></div><button class="primary" id="continue" disabled onclick="review()">Continuar ${icon('arrow')}</button></div>
+ <div class="bar"><div id="picked" aria-live="polite"></div><button class="primary" id="continue" disabled data-click="17">Continuar ${icon('arrow')}</button></div>
  </div>`,'agenda')
  renderMonth()
 }
@@ -598,7 +598,7 @@ function review(){
  show('Revisar cita',`<div class="panel">${steps(1)}<h2>Revisa tu cita</h2>${ticket(draft)}
  ${saved?'<p class="prior">Se reemplazará la cita del '+dayText(saved.date)+' a las '+saved.time+' h.</p>':''}
  <p>Esta reserva es de prueba. Solo se guarda en este navegador y no genera una cita real.</p>
- <div class="row"><button class="text" onclick="calendar()">Editar</button><button class="primary" id="confirm" onclick="confirmBooking()">${saved?'Confirmar cambio':'Confirmar reserva'} ${icon('check')}</button></div></div>`,'summary')
+ <div class="row"><button class="text" data-click="18">Editar</button><button class="primary" id="confirm" data-click="19">${saved?'Confirmar cambio':'Confirmar reserva'} ${icon('check')}</button></div></div>`,'summary')
 }
 function confirmBooking(){
  if(!published(draft.i)||!available(draft.date).includes(draft.time))return book()
@@ -606,21 +606,21 @@ function confirmBooking(){
  const replacing=!!saved;save({...draft});manage(replacing?'Cambio confirmado':'Reserva confirmada')
 }
 function manage(title=''){
- if(!saved&&db.visits.some(a=>a.id==='web'&&a.status===3))return show('Cita cancelada','<div class="panel"><small>Mi cita · Demo</small><h2>Tu cita fue cancelada</h2><p>El estudio canceló esta reserva. Puedes elegir otra hora.</p><button class="primary" onclick="book()">Ver horarios</button></div>');
- if(!saved)return show('Mi cita','<div class="panel"><small>Mi cita · Demo</small><h2>Tu agenda está libre</h2><p>Aquí aparecerá tu próxima evaluación. Podrás revisar la fecha, cambiar la hora o cancelar la reserva.</p><button class="primary" onclick="book()">Buscar horario '+icon('arrow')+'</button></div>')
+ if(!saved&&db.visits.some(a=>a.id==='web'&&a.status===3))return show('Cita cancelada','<div class="panel"><small>Mi cita · Demo</small><h2>Tu cita fue cancelada</h2><p>El estudio canceló esta reserva. Puedes elegir otra hora.</p><button class="primary" data-click="1">Ver horarios</button></div>');
+ if(!saved)return show('Mi cita','<div class="panel"><small>Mi cita · Demo</small><h2>Tu agenda está libre</h2><p>Aquí aparecerá tu próxima evaluación. Podrás revisar la fecha, cambiar la hora o cancelar la reserva.</p><button class="primary" data-click="1">Buscar horario '+icon('arrow')+'</button></div>')
  show('Mi cita',`<div class="panel">${title?steps(2):'<small>Mi cita · Demo</small>'}
  <h2>${title||'Tu próxima visita'}</h2>
  <div class="status">${icon('check')} ${states[saved.status]} · Simulación sin validez real</div>${ticket(saved)}
  <p>${cached?'Puedes volver a «Mi cita» desde este navegador. Si descargas el evento (.ics), los cambios posteriores no se sincronizan.':'El almacenamiento está desactivado. Esta cita solo estará disponible hasta recargar la página.'}</p>
- <div class="actions"><button class="primary" onclick="downloadIcs()">${icon('calendar')} Guardar en calendario</button><button class="outline" onclick="book(saved.i,true)">Reprogramar</button></div>
- <button class="cancel" onclick="cancelPrompt()">Cancelar cita</button></div>`,'summary')
+ <div class="actions"><button class="primary" data-click="20">${icon('calendar')} Guardar en calendario</button><button class="outline" data-click="21">Reprogramar</button></div>
+ <button class="cancel" data-click="22">Cancelar cita</button></div>`,'summary')
 }
 function cancelPrompt(){
- show('Cancelar cita',`<div class="panel"><small>Alba · Demo</small><h2>¿Cancelar tu cita?</h2>${ticket(saved)}<p>Esta acción borra la reserva de este navegador. Si importaste el evento a tu calendario, elimínalo allí también.</p><div class="row"><button class="text" onclick="manage()">Conservar</button><button class="primary" onclick="removeAppointment()">Sí, cancelar</button></div></div>`)
+ show('Cancelar cita',`<div class="panel"><small>Alba · Demo</small><h2>¿Cancelar tu cita?</h2>${ticket(saved)}<p>Esta acción borra la reserva de este navegador. Si importaste el evento a tu calendario, elimínalo allí también.</p><div class="row"><button class="text" data-click="0">Conservar</button><button class="primary" data-click="23">Sí, cancelar</button></div></div>`)
 }
 function removeAppointment(){
  save(null)
- show('Cita cancelada','<div class="panel"><small>Alba · Demo</small><h2>Cita cancelada</h2><p>Ya no tienes una reserva activa.</p><button class="primary" onclick="modal.close()">Listo</button></div>')
+ show('Cita cancelada','<div class="panel"><small>Alba · Demo</small><h2>Cita cancelada</h2><p>Ya no tienes una reserva activa.</p><button class="primary" data-click="8">Listo</button></div>')
 }
 function downloadIcs(){
  const local=Date.parse(saved.date+'T'+saved.time+':00Z')
@@ -685,17 +685,17 @@ function draw(){
  pro.innerHTML=`<div class="rail"><a class="brand" href="#admin">${icon('flower')}alba.</a>
  <small>Panel profesional</small>
  <div class="railLinks">${sections.map((name,i)=>`<a href="#${['admin','horarios','catalogo'][i]}" ${section===i?'aria-current="page"':''}>${icon(symbols[i])}${name}</a>`).join('')}</div>
- <div class="railBottom"><div class="host"><div class="studio portrait"></div><div><b>Emilia</b><br>Estudio Alba</div></div><button onclick="resetPrompt()">Restaurar demo</button></div></div>
+ <div class="railBottom"><div class="host"><div class="studio portrait"></div><div><b>Emilia</b><br>Estudio Alba</div></div><button data-click="24">Restaurar demo</button></div></div>
  <div class="desk">
- <div class="row proTop"><span class="demoPill">Demo local</span><button class="resetMobile" onclick="resetPrompt()">Restaurar</button><a href="#inicio">Ver sitio ${icon('up')}</a></div>
+ <div class="row proTop"><span class="demoPill">Demo local</span><button class="resetMobile" data-click="24">Restaurar</button><a href="#inicio">Ver sitio ${icon('up')}</a></div>
  <div class="row heading"><div><small>${['Agenda de evaluaciones','Disponibilidad','Catálogo público'][section]}</small><h1>${['Mis citas','Horarios','Tratamientos'][section]}</h1></div>
- ${add?`<button class="primary" onclick="${section?'treatmentForm()':'appointmentForm()'}">＋ ${add}</button>`:''}</div>
+ ${add?`<button class="primary" data-click="25" data-v="${section}">＋ ${add}</button>`:''}</div>
  <div id="workspace"></div>
  <div class="footnote">${cached?'Datos de muestra guardados en este navegador.':'Almacenamiento desactivado. Los cambios se perderán al recargar.'} Usa solo datos ficticios.</div></div>`
  ;[appointments,hoursPage,treatments][section]()
 }
 function resetPrompt(){
- show('Restaurar demo',`<div class="panel"><small>Panel profesional</small><h2>¿Restaurar la demo?</h2><p>Las citas, horarios y tratamientos de este navegador volverán a los ejemplos iniciales. Se perderán los cambios y la reserva web de prueba.</p><div class="row"><button class="text" onclick="modal.close()">Volver</button><button class="primary" onclick="resetDemo()">Restaurar demo</button></div></div>`)
+ show('Restaurar demo',`<div class="panel"><small>Panel profesional</small><h2>¿Restaurar la demo?</h2><p>Las citas, horarios y tratamientos de este navegador volverán a los ejemplos iniciales. Se perderán los cambios y la reserva web de prueba.</p><div class="row"><button class="text" data-click="8">Volver</button><button class="primary" data-click="26">Restaurar demo</button></div></div>`)
 }
 function resetDemo(){
  db=sample();saved=null;focusDay=initialDay();scope='week';filterState=query='';exception=false;chosenDay=2;specialDay=start
@@ -711,12 +711,12 @@ function appointments(){
  const metrics=[['Citas de la semana',occupied],['Por confirmar',visits.filter(a=>a.status===1).length],['Cupos sin reservar',free],['Ocupación',Math.round(100*occupied/Math.max(1,free+occupied))+'%']]
  $('workspace').innerHTML=`<div class="metrics">${metrics.map(([name,n])=>`<div><span>${name}</span><b>${n}</b></div>`).join('')}</div>
  <div class="sheet">
- <div class="row weekBar"><div class="row"><button class="monthNav" aria-label="Semana anterior" onclick="shiftWeek(-7)">${icon('left')}</button><b>${dayShort(days[0])} – ${dayShort(days[6])} · ${days[6].slice(0,4)}</b><button class="monthNav" aria-label="Semana siguiente" onclick="shiftWeek(7)">${icon('right')}</button></div>
- <div class="tools"><button class="outline" onclick="goDay(today())">Hoy</button><input type="date" aria-label="Ir a fecha" value="${focusDay}" onchange="if(this.value)goDay(this.value)"></div></div>
- <div class="week">${days.map(d=>`<button onclick="goDay('${d}')" aria-pressed="${scope==='day'&&d===focusDay}" class="${d===today()?'isToday':''}"><span>${weekdays[weekday(d)].slice(0,3)}</span><b>${Number(d.slice(-2))}</b><small>${countFor(d)?countFor(d)+' cita'+(countFor(d)>1?'s':''):planned(d).length?'Libre':'Cerrado'}</small></button>`).join('')}</div>
- <div class="tools listTools"><select aria-label="Período" id="scope" onchange="scope=this.value;appointments()"><option value="day">Día elegido</option><option value="week">Semana completa</option><option value="all">Todas las fechas</option></select>
- <select id="state" aria-label="Estado" onchange="filterState=this.value;list()"><option value="">Todo estado</option>${labels.map((s,i)=>`<option value="${i}">${s}</option>`).join('')}</select>
- <input id="search" type="search" aria-label="Buscar citas" placeholder="Buscar nombre o tratamiento" value="${esc(query)}" oninput="query=this.value;list()"></div>
+ <div class="row weekBar"><div class="row"><button class="monthNav" aria-label="Semana anterior" data-click="27">${icon('left')}</button><b>${dayShort(days[0])} – ${dayShort(days[6])} · ${days[6].slice(0,4)}</b><button class="monthNav" aria-label="Semana siguiente" data-click="28">${icon('right')}</button></div>
+ <div class="tools"><button class="outline" data-click="29">Hoy</button><input type="date" aria-label="Ir a fecha" value="${focusDay}" data-change="30"></div></div>
+ <div class="week">${days.map(d=>`<button data-click="31" data-v="${d}" aria-pressed="${scope==='day'&&d===focusDay}" class="${d===today()?'isToday':''}"><span>${weekdays[weekday(d)].slice(0,3)}</span><b>${Number(d.slice(-2))}</b><small>${countFor(d)?countFor(d)+' cita'+(countFor(d)>1?'s':''):planned(d).length?'Libre':'Cerrado'}</small></button>`).join('')}</div>
+ <div class="tools listTools"><select aria-label="Período" id="scope" data-change="32"><option value="day">Día elegido</option><option value="week">Semana completa</option><option value="all">Todas las fechas</option></select>
+ <select id="state" aria-label="Estado" data-change="33"><option value="">Todo estado</option>${labels.map((s,i)=>`<option value="${i}">${s}</option>`).join('')}</select>
+ <input id="search" type="search" aria-label="Buscar citas" placeholder="Buscar nombre o tratamiento" value="${esc(query)}" data-input="34"></div>
  <div id="list"></div></div>`
  $('scope').value=scope;$('state').value=filterState;list()
 }
@@ -726,7 +726,7 @@ function list(){
  const clean=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
  const days=range()
  const rows=records().filter(a=>(scope==='all'||(scope==='day'?focusDay===a.date:days.includes(a.date)))&&(filterState===''||Number(filterState)===a.status)&&clean(a.alias+' '+db.catalog[a.i].data[0]).includes(clean(query.trim())))
- $('list').innerHTML=`<div class="appointment titles"><span>Fecha y hora</span><span>Paciente</span><span>Consulta</span><span>Estado</span><span></span></div>`+rows.map(a=>`<button class="appointment" onclick="appointmentForm('${a.id}')"><span><b>${a.time}</b> · ${dayShort(a.date)}</span><span>${esc(a.alias)}${a.id==='web'?' <small>Web</small>':''}</span><span>${services[a.i][0]}</span><span class="badge s${a.status}">${states[a.status]}</span>${icon('right')}</button>`).join('')+(!rows.length?'<div class="empty">No hay citas para esta selección.</div>':'')
+ $('list').innerHTML=`<div class="appointment titles"><span>Fecha y hora</span><span>Paciente</span><span>Consulta</span><span>Estado</span><span></span></div>`+rows.map(a=>`<button class="appointment" data-click="35" data-v="${a.id}"><span><b>${a.time}</b> · ${dayShort(a.date)}</span><span>${esc(a.alias)}${a.id==='web'?' <small>Web</small>':''}</span><span>${services[a.i][0]}</span><span class="badge s${a.status}">${states[a.status]}</span>${icon('right')}</button>`).join('')+(!rows.length?'<div class="empty">No hay citas para esta selección.</div>':'')
 }
 function appointmentForm(id){
  const a=db.visits.find(v=>v.id===id)
@@ -741,7 +741,7 @@ function appointmentForm(id){
  <label>Estado<select id="vstatus">${states.map((s,i)=>`<option value="${i}" ${(a?.status??0)===i?'selected':''}>${s}</option>`).join('')}</select></label>
  <p>${web?'Esta cita también aparece en «Mi cita» del sitio.':'Usa un nombre ficticio. No se enviarán mensajes.'}</p>
  <div class="error" id="error" role="alert"></div>
- <div class="row">${a&&active(a)?'<button type="button" class="cancel" id="cancelVisit">Cancelar cita</button>':'<button type="button" class="text" onclick="modal.close()">Volver</button>'}<button class="primary" type="submit">Guardar cita</button></div></form>`)
+ <div class="row">${a&&active(a)?'<button type="button" class="cancel" id="cancelVisit">Cancelar cita</button>':'<button type="button" class="text" data-click="8">Volver</button>'}<button class="primary" type="submit">Guardar cita</button></div></form>`)
  function choices(){
   const d=$('vdate').value
   const slots=d?available(d,id).filter(t=>d>today()||(d===today()&&t>nowTime())):[]
@@ -775,17 +775,17 @@ function hoursPage(){
  const occupied=db.visits.filter(a=>active(a)&&a.date>=today()&&(exception?a.date===specialDay:weekday(a.date)===chosenDay&&!db.overrides[a.date]))
  const locked=new Set(occupied.map(a=>a.time))
  const exceptions=Object.keys(db.overrides).filter(d=>d>=today()).sort()
- $('workspace').innerHTML=`<div class="modeTabs"><button aria-pressed="${!exception}" onclick="exception=false;hoursPage()">Semana habitual</button><button aria-pressed="${exception}" onclick="exception=true;hoursPage()">Fechas especiales</button></div>
+ $('workspace').innerHTML=`<div class="modeTabs"><button aria-pressed="${!exception}" data-click="36">Semana habitual</button><button aria-pressed="${exception}" data-click="37">Fechas especiales</button></div>
  <div class="scheduleAdmin"><div class="sheet dayList">
- ${exception?`<label>Fecha especial<input type="date" id="special" min="${today()}" max="${end}" value="${specialDay}" onchange="if(this.value&&this.validity.valid){specialDay=this.value;hoursPage()}"></label><p>Las fechas especiales tienen prioridad sobre la semana habitual.</p>
- ${exceptions.map(d=>`<button aria-pressed="${specialDay===d}" onclick="specialDay='${d}';hoursPage()">${dayShort(d)}<span>${db.overrides[d].length?db.overrides[d].length+' cupos':'Cerrado'}</span></button>`).join('')}`:
- [1,2,3,4,5,6,0].map(i=>`<button aria-pressed="${chosenDay===i}" onclick="chosenDay=${i};hoursPage()">${weekdays[i]}<span>${db.week[i].length?db.week[i].length+' cupos':'Cerrado'}</span></button>`).join('')}
+ ${exception?`<label>Fecha especial<input type="date" id="special" min="${today()}" max="${end}" value="${specialDay}" data-change="38"></label><p>Las fechas especiales tienen prioridad sobre la semana habitual.</p>
+ ${exceptions.map(d=>`<button aria-pressed="${specialDay===d}" data-click="39" data-v="${d}">${dayShort(d)}<span>${db.overrides[d].length?db.overrides[d].length+' cupos':'Cerrado'}</span></button>`).join('')}`:
+ [1,2,3,4,5,6,0].map(i=>`<button aria-pressed="${chosenDay===i}" data-click="40" data-v="${i}">${weekdays[i]}<span>${db.week[i].length?db.week[i].length+' cupos':'Cerrado'}</span></button>`).join('')}
  </div><div class="sheet hourEditor"><h3>${exception?dayText(specialDay):weekdays[chosenDay]}</h3>
  <p>Selecciona las horas de inicio. Cada evaluación dura 20 minutos. La agenda pública muestra los próximos 90 días desde mañana, en hora de Santiago.</p>
- <div class="tools"><button onclick="bulkHours(1)">Seleccionar todo</button><button onclick="bulkHours(0)">Cerrar día</button>${exception&&db.overrides[specialDay]?'<button onclick="restoreDay()">Usar semana habitual</button>':''}</div>
- ${[0,1].map(k=>`<small>${k?'Tarde':'Mañana'}</small><div class="timeGrid">${allTimes.filter(t=>k?t>='13:00':t<'13:00').map(t=>`<button class="timeChoice" aria-pressed="${current.includes(t)||locked.has(t)}" ${locked.has(t)?'disabled title="Hay una cita en este horario"':''} onclick="this.setAttribute('aria-pressed',this.getAttribute('aria-pressed')!=='true');hourCount()">${t}</button>`).join('')}</div>`).join('')}
+ <div class="tools"><button data-click="41">Seleccionar todo</button><button data-click="42">Cerrar día</button>${exception&&db.overrides[specialDay]?'<button data-click="43">Usar semana habitual</button>':''}</div>
+ ${[0,1].map(k=>`<small>${k?'Tarde':'Mañana'}</small><div class="timeGrid">${allTimes.filter(t=>k?t>='13:00':t<'13:00').map(t=>`<button class="timeChoice" aria-pressed="${current.includes(t)||locked.has(t)}" ${locked.has(t)?'disabled title="Hay una cita en este horario"':''} data-click="44">${t}</button>`).join('')}</div>`).join('')}
  <p>${locked.size?'Las horas rayadas tienen citas activas. Reprograma o cancela esas citas antes de quitarlas.':'Para dejar el día sin atención, pulsa «Cerrar día» y guarda.'}</p>
- <div class="row"><span id="hourCount"></span><button class="primary" onclick="storeHours()">Guardar horarios</button></div></div></div>`
+ <div class="row"><span id="hourCount"></span><button class="primary" data-click="45">Guardar horarios</button></div></div></div>`
  hourCount()
 }
 function hourCount(){
@@ -812,7 +812,7 @@ function treatments(){
  const items=db.catalog.map((c,i)=>({c,i})).filter(({i})=>i!==general)
  $('workspace').innerHTML=`<div class="sheet catalogAdmin"><div class="row"><b>${items.filter(({c})=>c.live).length} publicados de ${items.length}</b><a href="#tratamientos">Ver catálogo ↗</a></div>
  ${items.map(({c,i})=>`<div class="treatmentLine">${pic(i)}<div><b>${services[i][0]}</b><span>${services[i][2]} · ${services[i][3]}</span></div>
- <div>Desde $${services[i][1]}</div><button class="switch" aria-pressed="${c.live}" aria-label="Publicar ${services[i][0]}" onclick="toggleLive(${i})"><i></i>${c.live?'Publicado':'Oculto'}</button><button class="outline" onclick="treatmentForm(${i})">Editar</button></div>`).join('')}</div><p class="tip">Ocultar un tratamiento lo retira del catálogo, la guía y las nuevas reservas. Las citas existentes se conservan.</p>`
+ <div>Desde $${services[i][1]}</div><button class="switch" aria-pressed="${c.live}" aria-label="Publicar ${services[i][0]}" data-click="46" data-v="${i}"><i></i>${c.live?'Publicado':'Oculto'}</button><button class="outline" data-click="47" data-v="${i}">Editar</button></div>`).join('')}</div><p class="tip">Ocultar un tratamiento lo retira del catálogo, la guía y las nuevas reservas. Las citas existentes se conservan.</p>`
 }
 function toggleLive(i){
  const c=db.catalog[i];c.live=!c.live
@@ -829,7 +829,7 @@ function treatmentForm(i){
  <label>Descripción<textarea required id="tinfo" maxlength="420" rows="3">${info}</textarea></label>
  <label>Pregunta para la consulta<input required maxlength="150" id="tq" value="${q}"></label>
  <label>Fotografía de portada</label>
- <div class="photos">${template.slice(0,6).map((s,k)=>`<button type="button" aria-label="${s[2]}" aria-pressed="${c.photo===k}" onclick="photoChoice(${k})">${previewPhoto(k)}</button>`).join('')}</div>
+ <div class="photos">${template.slice(0,6).map((s,k)=>`<button type="button" aria-label="${s[2]}" aria-pressed="${c.photo===k}" data-click="48" data-v="${k}">${previewPhoto(k)}</button>`).join('')}</div>
  <label class="check"><input type="checkbox" id="live" ${c.live?'checked':''}> Publicar en el sitio</label>
  <div id="error" class="error" role="alert"></div>
  <button type="submit" class="primary">Guardar tratamiento</button></form>`,'summary')
@@ -903,7 +903,7 @@ function cotizar(i){
     return
    }
   }
-  show('Cotización preparada','<div class="panel"><small>Demo interactiva · 02 / 02</small><h2>Tu cotización está lista</h2><div class="note"><small id="qid"></small><h3 id="qname"></h3><strong id="qamount"></strong></div><p id="qstatus"></p><button class="primary" id="qpdf">Descargar PDF '+icon('down')+'</button><details><summary>Ver borrador de correo</summary><pre id="qmsg"></pre><button class="text" id="qtxt">Descargar borrador ↓</button></details><details><summary>Registro y seguimiento</summary><p id="qfollow"></p><button class="text" id="qcsv">Descargar registro ↓</button></details><div class="qbuttons"><button class="outline" onclick="book('+k+')">Agendar evaluación</button><button class="text" onclick="cotizar('+k+')">Volver a cotizar</button></div></div>','quote')
+  show('Cotización preparada','<div class="panel"><small>Demo interactiva · 02 / 02</small><h2>Tu cotización está lista</h2><div class="note"><small id="qid"></small><h3 id="qname"></h3><strong id="qamount"></strong></div><p id="qstatus"></p><button class="primary" id="qpdf">Descargar PDF '+icon('down')+'</button><details><summary>Ver borrador de correo</summary><pre id="qmsg"></pre><button class="text" id="qtxt">Descargar borrador ↓</button></details><details><summary>Registro y seguimiento</summary><p id="qfollow"></p><button class="text" id="qcsv">Descargar registro ↓</button></details><div class="qbuttons"><button class="outline" data-click="10" data-v="'+k+'">Agendar evaluación</button><button class="text" data-click="11" data-v="'+k+'">Volver a cotizar</button></div></div>','quote')
   $('qid').textContent=d.id
   $('qname').textContent=name
   $('qamount').textContent=monto
@@ -953,7 +953,7 @@ function quotePdf(d){
 }
 
 function demoEvidence(){
- show('Cómo funciona','<div class="panel"><small>Diego Ulloa · Demo ficticia</small><h2>De la consulta al PDF</h2><p>'+(localFlow?'Esta copia usa n8n en el equipo local.':'Esta demo muestra los pasos sin enviar datos.')+'</p><div class="note"><small>01 · Solicitud</small><p>El cliente elige un servicio y el sistema busca su precio.</p><small>02 · Cotización</small><p>Se prepara el PDF y la solicitud queda anotada en una planilla.</p><small>03 · Revisión</small><p>Tú revisas el correo antes de enviarlo.</p></div><p>Ejemplo de cotización: ácido hialurónico desde $199.990 CLP.</p><button class="primary" id="qproof">Descargar ejemplo ↓</button><button class="text qdetail" onclick="cotizar(1)">Probar la cotización →</button></div>','quote')
+ show('Cómo funciona','<div class="panel"><small>Diego Ulloa · Demo ficticia</small><h2>De la consulta al PDF</h2><p>'+(localFlow?'Esta copia usa n8n en el equipo local.':'Esta demo muestra los pasos sin enviar datos.')+'</p><div class="note"><small>01 · Solicitud</small><p>El cliente elige un servicio y el sistema busca su precio.</p><small>02 · Cotización</small><p>Se prepara el PDF y la solicitud queda anotada en una planilla.</p><small>03 · Revisión</small><p>Tú revisas el correo antes de enviarlo.</p></div><p>Ejemplo de cotización: ácido hialurónico desde $199.990 CLP.</p><button class="primary" id="qproof">Descargar ejemplo ↓</button><button class="text qdetail" data-click="49">Probar la cotización →</button></div>','quote')
  $('qproof').onclick=()=>downloadQuote('Alba-cotizacion-ejemplo.pdf',Uint8Array.from(atob('JVBERi0xLjQKJZOMi54gUmVwb3J0TGFiIEdlbmVyYXRlZCBQREYgZG9jdW1lbnQgKG9wZW5zb3VyY2UpCjEgMCBvYmoKPDwKL0YxIDIgMCBSIC9GMiAzIDAgUiAvRjMgNCAwIFIKPj4KZW5kb2JqCjIgMCBvYmoKPDwKL0Jhc2VGb250IC9IZWx2ZXRpY2EgL0VuY29kaW5nIC9XaW5BbnNpRW5jb2RpbmcgL05hbWUgL0YxIC9TdWJ0eXBlIC9UeXBlMSAvVHlwZSAvRm9udAo+PgplbmRvYmoKMyAwIG9iago8PAovQmFzZUZvbnQgL1RpbWVzLVJvbWFuIC9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nIC9OYW1lIC9GMiAvU3VidHlwZSAvVHlwZTEgL1R5cGUgL0ZvbnQKPj4KZW5kb2JqCjQgMCBvYmoKPDwKL0Jhc2VGb250IC9IZWx2ZXRpY2EtQm9sZCAvRW5jb2RpbmcgL1dpbkFuc2lFbmNvZGluZyAvTmFtZSAvRjMgL1N1YnR5cGUgL1R5cGUxIC9UeXBlIC9Gb250Cj4+CmVuZG9iago1IDAgb2JqCjw8Ci9Db250ZW50cyA5IDAgUiAvTWVkaWFCb3ggWyAwIDAgNTk1IDg0MiBdIC9QYXJlbnQgOCAwIFIgL1Jlc291cmNlcyA8PAovRm9udCAxIDAgUiAvUHJvY1NldCBbIC9QREYgL1RleHQgL0ltYWdlQiAvSW1hZ2VDIC9JbWFnZUkgXQo+PiAvUm90YXRlIDAgL1RyYW5zIDw8Cgo+PiAKICAvVHlwZSAvUGFnZQo+PgplbmRvYmoKNiAwIG9iago8PAovUGFnZU1vZGUgL1VzZU5vbmUgL1BhZ2VzIDggMCBSIC9UeXBlIC9DYXRhbG9nCj4+CmVuZG9iago3IDAgb2JqCjw8Ci9BdXRob3IgKGFub255bW91cykgL0NyZWF0aW9uRGF0ZSAoRDoyMDI2MTIxNjA5NTM0MC0wMycwMCcpIC9DcmVhdG9yIChhbm9ueW1vdXMpIC9LZXl3b3JkcyAoKSAvTW9kRGF0ZSAoRDoyMDI2MTIxNjA5NTM0MC0wMycwMCcpIC9Qcm9kdWNlciAoUmVwb3J0TGFiIFBERiBMaWJyYXJ5IC0gXChvcGVuc291cmNlXCkpIAogIC9TdWJqZWN0ICh1bnNwZWNpZmllZCkgL1RpdGxlIChDb3RpemFjaVwzNjNuIGRlIG11ZXN0cmEgXDI2NyBBbGJhKSAvVHJhcHBlZCAvRmFsc2UKPj4KZW5kb2JqCjggMCBvYmoKPDwKL0NvdW50IDEgL0tpZHMgWyA1IDAgUiBdIC9UeXBlIC9QYWdlcwo+PgplbmRvYmoKOSAwIG9iago8PAovRmlsdGVyIFsgL0FTQ0lJODVEZWNvZGUgL0ZsYXRlRGVjb2RlIF0gL0xlbmd0aCA1NjAKPj4Kc3RyZWFtCkdhdCVfYyJjOG0nU1o6LE1SL1xoWnNfR1xOTzgmSi4wTUQiVFZlYy08Kk1wb0BfOV1RQEpdVUBhZEglWV04LXAlT2BjYCFIXUNjc2BnYytxRExsLjBEWEpyJTZhWyg0NyVkXm49ajthN1o4PEs8OmQvTSk3KmdSXyNlTzYrQ1NkMD9KZyEqaVlAZzhvRkZnWy9NR1BsYSdrcWdBQkFjcGJsVklJPTpKV0IqQSQuWWcoLWNhM2NoN15yLyNxcGFVJ3QrODMmWScyXjtlVTVqbVBGRD9TLzsuQFdkVFJoNSNVZTlHTmQsPDFWMyUtQ25cJCxcZzRaWXUsYm4rOGducnI9YDhGTXVATyFFKl9rdUlLR2FHOmVtbGJWJmdAZSxHZDZuXElhTFI2OFlccDlaKEJhVzhfRSxQYzUrXyYzbDY+OVVxMSdTKUUuPllgMih0aTZgKTc/dWJBYHJlazxSLllLN3U2NDAuPHAzP0BOJSpOS0FxK1ZlUDxodTpYR1kpXS5vUVo0KSooMEc/ZkRSXWkjPypYMXFNY09UVlpiaSYzO2ZHaCYvMXJXbGNtQnFFJnNfcS9fa10rcU1gWi5mRUhVXTdQPiU1SGI+J0hHKV5GUmxPSCZeTEg7PmxeVF1mTy0xZ3RQbmE9VyJdX2FCMGQkIml1WjVVbi5JInIhcil0c3JMPXI1VXE0ISFOWktNME4hZEFsLV1BJUgwJjA/O1hlP2lNLmpyVzFlMG5RR34+ZW5kc3RyZWFtCmVuZG9iagp4cmVmCjAgMTAKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDYxIDAwMDAwIG4gCjAwMDAwMDAxMTIgMDAwMDAgbiAKMDAwMDAwMDIxOSAwMDAwMCBuIAowMDAwMDAwMzI4IDAwMDAwIG4gCjAwMDAwMDA0NDAgMDAwMDAgbiAKMDAwMDAwMDYzMyAwMDAwMCBuIAowMDAwMDAwNzAxIDAwMDAwIG4gCjAwMDAwMDA5ODggMDAwMDAgbiAKMDAwMDAwMTA0NyAwMDAwMCBuIAp0cmFpbGVyCjw8Ci9JRCAKWzw5ZjU0ZjRjMjJlY2QzNjAwYTlmMTQxNzIzY2QxM2RhYT48OWY1NGY0YzIyZWNkMzYwMGE5ZjE0MTcyM2NkMTNkYWE+XQolIFJlcG9ydExhYiBnZW5lcmF0ZWQgUERGIGRvY3VtZW50IC0tIGRpZ2VzdCAob3BlbnNvdXJjZSkKCi9JbmZvIDcgMCBSCi9Sb290IDYgMCBSCi9TaXplIDEwCj4+CnN0YXJ0eHJlZgoxNjk3CiUlRU9GCg=='),c=>c.charCodeAt(0)),'application/pdf')
 }
 </script>
@@ -1014,5 +1014,59 @@ document.addEventListener('click',e=>{if(e.target.closest('#btnLangEs,#btnLangEn
 addEventListener('resize',ubicar)
 textos();paso(0,false)
 })()
+</script>
+<script>
+// Acciones de los botones: el HTML solo guarda el número.
+{const A=[(el,v)=>{manage()},
+(el,v)=>{book()},
+(el,v)=>{cotizar()},
+(el,v)=>{book();if(draft)jump()},
+(el,v)=>{gallery(1)},
+(el,v)=>{gallery(2)},
+(el,v)=>{whatsapp()},
+(el,v)=>{demoEvidence()},
+(el,v)=>{modal.close()},
+(el,v)=>{detail(+v)},
+(el,v)=>{book(+v)},
+(el,v)=>{cotizar(+v)},
+(el,v)=>{gallery(+v)},
+(el,v)=>{draft.i=Number(el.value)},
+(el,v)=>{jump()},
+(el,v)=>{changeMonth(-1)},
+(el,v)=>{changeMonth(1)},
+(el,v)=>{review()},
+(el,v)=>{calendar()},
+(el,v)=>{confirmBooking()},
+(el,v)=>{downloadIcs()},
+(el,v)=>{book(saved.i,true)},
+(el,v)=>{cancelPrompt()},
+(el,v)=>{removeAppointment()},
+(el,v)=>{resetPrompt()},
+(el,v)=>{+v?treatmentForm():appointmentForm()},
+(el,v)=>{resetDemo()},
+(el,v)=>{shiftWeek(-7)},
+(el,v)=>{shiftWeek(7)},
+(el,v)=>{goDay(today())},
+(el,v)=>{if(el.value)goDay(el.value)},
+(el,v)=>{goDay(v)},
+(el,v)=>{scope=el.value;appointments()},
+(el,v)=>{filterState=el.value;list()},
+(el,v)=>{query=el.value;list()},
+(el,v)=>{appointmentForm(v)},
+(el,v)=>{exception=false;hoursPage()},
+(el,v)=>{exception=true;hoursPage()},
+(el,v)=>{if(el.value&&el.validity.valid){specialDay=el.value;hoursPage()}},
+(el,v)=>{specialDay=v;hoursPage()},
+(el,v)=>{chosenDay=+v;hoursPage()},
+(el,v)=>{bulkHours(1)},
+(el,v)=>{bulkHours(0)},
+(el,v)=>{restoreDay()},
+(el,v)=>{el.setAttribute('aria-pressed',el.getAttribute('aria-pressed')!=='true');hourCount()},
+(el,v)=>{storeHours()},
+(el,v)=>{toggleLive(+v)},
+(el,v)=>{treatmentForm(+v)},
+(el,v)=>{photoChoice(+v)},
+(el,v)=>{cotizar(1)}]
+for(const t of ["click","change","input"])document.addEventListener(t,e=>{for(const el of e.composedPath())if(el.dataset&&el.dataset[t]!==undefined&&!el.disabled)A[el.dataset[t]](el,el.dataset.v)})}
 </script>
 </body></html>
