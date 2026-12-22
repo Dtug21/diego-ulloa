@@ -1,0 +1,5 @@
+# Para avisar de un problema de seguridad
+Contact: mailto:diego@ditolabs.tech
+Expires: 2027-12-01T00:00:00.000Z
+Preferred-Languages: es, en
+Canonical: https://studio.ditolabs.tech/.well-known/security.txt
