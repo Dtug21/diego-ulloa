@@ -1010,7 +1010,7 @@ h1 em,.webHero h1 em,.heroStrip h1 em{font-style:normal;display:block}#vistaWeb:
 .floatWidget{left:0;right:0;width:100%;max-width:none;bottom:var(--guia);height:min(440px,calc(100dvh - 210px - var(--guia)));border-radius:20px 20px 0 0;border-width:1px 0 0;box-shadow:0 -10px 40px #34261f2e}.floatHead{padding:10px 16px}.floatHead strong{font-size:23px}.floatHead>div{display:flex;align-items:baseline;gap:10px}.floatChips{padding:10px 16px 2px}.floatLog{padding:12px 16px}.floatComposer{padding:10px 16px}.webHero h1{font-size:44px}.webRibbon{flex-direction:column}}
 .floatHead,.webRibbon{background:color-mix(in srgb,var(--rust) 42%,#1c1512)}.floatChips button{white-space:nowrap}html{scroll-padding-top:110px}
 #btnClearMem{min-height:38px;font-size:15px!important}@media(max-width:600px){.floatLauncher b{display:none}.srvCard{grid-template-columns:minmax(0,1fr)}}
-</style>
+@media(max-width:380px){header .headControls{flex-wrap:wrap}}</style>
 </head>
 <body>
 
@@ -1080,7 +1080,7 @@ h1 em,.webHero h1 em,.heroStrip h1 em{font-style:normal;display:block}#vistaWeb:
       </div>
 
       <form class="composer" id="chatForm">
-        <input type="text" id="chatInput" placeholder="Pregunta precios, tallas, envíos, horarios o haz un seguimiento..." autocomplete="off" required>
+        <input type="text" id="chatInput" aria-label="Escribe tu pregunta" placeholder="Pregunta precios, tallas, envíos, horarios o haz un seguimiento..." autocomplete="off" required>
         <button type="submit" class="primaryBtn" id="btnChatSubmit">Consultar</button>
       </form>
     </section>
@@ -1258,7 +1258,7 @@ h1 em,.webHero h1 em,.heroStrip h1 em{font-style:normal;display:block}#vistaWeb:
     <div class="floatChips" id="floatChips"></div>
     <div class="floatLog" id="floatLog" aria-live="polite"></div>
     <form class="floatComposer" id="floatForm">
-      <input type="text" id="floatInput" maxlength="600" placeholder="Pregunta precios, tallas, envíos o suma otro..." autocomplete="off" required>
+      <input type="text" id="floatInput" aria-label="Escribe tu pregunta" maxlength="600" placeholder="Pregunta precios, tallas, envíos o suma otro..." autocomplete="off" required>
       <button type="submit" id="btnFloatSend">Enviar</button>
     </form>
   </div>
