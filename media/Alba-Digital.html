@@ -2,7 +2,7 @@
 <html lang="es-CL">
 <head>
 <link rel="icon" href="data:,">
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-J2tDXGcSljDjn5B5WZLwstXBhno4vq4sq3DCL03kZBM=' 'sha256-AvmftBpmWgTAMzhB8EqmSKXeWuVJ1VWtny8Tx75Icnc=' 'sha256-sKhIe1x5d8yjGmqtDNM9N4N1u+R02t/rRnTWFz+EeRg=' 'sha256-A3XeE484amvs/NNwR7iVkFELTlPTfjvN8V48y9L5G0o=' 'sha256-/Sh1RjCYEit+L2ZRxmH0k8hby7ZKSH0OvPCFMtApGsY='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer">
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-J2tDXGcSljDjn5B5WZLwstXBhno4vq4sq3DCL03kZBM=' 'sha256-2hq7XjrREqqvx/xPvtq70wFzfy0HFY1WnFuHvMQo7aA=' 'sha256-sKhIe1x5d8yjGmqtDNM9N4N1u+R02t/rRnTWFz+EeRg=' 'sha256-A3XeE484amvs/NNwR7iVkFELTlPTfjvN8V48y9L5G0o=' 'sha256-/Sh1RjCYEit+L2ZRxmH0k8hby7ZKSH0OvPCFMtApGsY='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#faf8f4">
 <title>Alba · Estudio de estética facial en Providencia | Demo</title><meta name="description" content="Demo de un estudio de estética facial inventado: servicios, cotizador con precios de ejemplo y solicitud de hora."><link rel="canonical" href="https://studio.ditolabs.tech/media/Alba-Digital.html"><meta property="og:type" content="website"><meta property="og:title" content="Alba · Estudio de estética facial en Providencia | Demo"><meta property="og:description" content="Demo de un estudio de estética facial inventado: servicios, cotizador con precios de ejemplo y solicitud de hora."><meta property="og:url" content="https://studio.ditolabs.tech/media/Alba-Digital.html"><meta property="og:image" content="https://studio.ditolabs.tech/media/og-Alba-Digital.jpg"><meta name="twitter:card" content="summary_large_image">
@@ -393,13 +393,15 @@ const weekday=d=>dateOf(d).getUTCDay()
 const active=a=>a.status<2
 const dayShort=d=>format(d,{day:'numeric',month:'short'})
 const nowTime=()=>new Date().toLocaleTimeString('en-GB',{timeZone:tz,hour:'2-digit',minute:'2-digit',hourCycle:'h23'})
+// Feriados de fecha fija y Viernes Santo
+const feriados=/^(\d{4}-(01-01|05-01|05-21|07-16|08-15|09-18|09-19|11-01|12-08|12-25)|2027-03-26|2028-04-14|2029-03-30)$/
 let saved=null,draft,start,end,month,cached=true
 function sample(){
  const week=weekdays.map((_,n)=>n<2?[]:standard.slice())
  const visits=[],names=['Valentina M.','Antonia S.','Daniela R.','Camila V.','Paula L.','Javiera B.','Isidora C.','Francisca P.','Catalina A.','Florencia D.','María J.','Andrea T.']
  for(let n=-2;n<15;n++){
   const date=move(today(),n)
-  if(weekday(date)<2)continue
+  if(weekday(date)<2||feriados.test(date))continue
   const hours=n===0?['10:00','11:00','12:30','14:00','15:30','17:00']:['10:30','12:00','14:30','16:30'].slice(0,2+Math.abs(n)%3)
   for(const time of hours){
    const j=visits.length
@@ -442,7 +444,8 @@ function save(c){
  if(c)db.visits.push({...c,id:'web',alias:'Visitante web',status:0})
  persist();refresh()
 }
-function planned(date){return db.overrides[date]??db.week[weekday(date)]}
+function habitual(date){return feriados.test(date)?[]:db.week[weekday(date)]}
+function planned(date){return db.overrides[date]??habitual(date)}
 function available(date,skip=''){
  if(!date)return []
  const taken=db.visits.filter(a=>a.date===date&&a.id!==skip&&a.status!==3)
@@ -800,7 +803,7 @@ function bulkHours(on){
  hourCount()
 }
 function restoreDay(){
- const normal=db.week[weekday(specialDay)]
+ const normal=habitual(specialDay)
  if(db.visits.some(a=>active(a)&&a.date===specialDay&&!normal.includes(a.time)))return notify('Reprograma las citas que quedan fuera del horario habitual.')
  delete db.overrides[specialDay];commit('Se aplicó el horario habitual')
 }

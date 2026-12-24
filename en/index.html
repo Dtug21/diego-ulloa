@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nmP0E+fvTdR5BR8e03yrO5K0AyhjPT3qsH7+/QfkQk8=' 'sha256-IXJSba8QHG3k1dobnF4DocHbEAhpPeyBKPPE0t6Rr84='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6e4TY8xxP5LPIpdDjsnKRKmzy9JeqXpDq3geKFOi0Pc=' 'sha256-IXJSba8QHG3k1dobnF4DocHbEAhpPeyBKPPE0t6Rr84='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Websites with quotes, bookings or a shop for restaurants, barbershops, clinics and other businesses. I work remotely from Santiago, Chile.">
 <title>Dito Labs · Websites with quotes, bookings and online shops</title>
@@ -246,6 +246,8 @@ dialog .close:hover{background:var(--ink);color:var(--bg)}
 .bottom a{min-height:40px;display:inline-flex;align-items:center}
 @media(max-width:760px){.copy{margin:16px 0 0;display:flex}}
 dialog .details .related{margin-top:22px}
+dialog .copy{margin:0;border-color:currentColor}
+dialog .copy:hover{background:var(--accent);color:white}
 .caso{margin:22px 0 0}
 .caso div{border-top:1px solid var(--line);padding:14px 0}
 .caso dt{font-weight:650}
@@ -430,7 +432,7 @@ function show(id){
  ${images.length?`<div class="real ${p.estilo==='web'||p.estilo==='foto'?'wide':''}" style="background:${p.color}">${images.map(k=>shot(k,p.nombre)).join('')}</div>`:visual(p)}
  <div class="details"><small>${t(p.tipo)}</small><h2>${t(p.nombre)}</h2><p>${t(p.texto)}</p>
  ${p.caso?`<dl class="caso">${p.caso.map(([a,b])=>`<div><dt>${t(a)}</dt><dd>${t(b)}</dd></div>`).join('')}</dl>`:''}
- <div class="related">${(p.archivos||[]).map(adjunto).join("")}${url?`<a class="cta" target="_blank" rel="noopener noreferrer" href="${esc(url)}">${t(p.boton)} ↗</a>`:''}${contact('Quiero algo similar|Discuss a similar project',raw('Consulta sobre |Enquiry about ')+raw(p.nombre))}</div>${detalles[p.id]?`<a class="more" href="${t(detalles[p.id][2])}">${t('Ver qué incluye|See what’s included')} →</a>`:''}${recursos.sello&&(p.archivos||[]).some(a=>a[0].endsWith('.html'))?`<a class="more" href="${t(recursos.sello)}#fichas">${t('Ver su ficha de control|See its test record')} →</a>`:''}
+ <div class="related">${(p.archivos||[]).map(adjunto).join("")}${url?`<a class="cta" target="_blank" rel="noopener noreferrer" href="${esc(url)}">${t(p.boton)} ↗</a>`:''}${contact('Quiero algo similar|Discuss a similar project',raw('Consulta sobre |Enquiry about ')+raw(p.nombre))}<button class="copy" aria-live="polite" data-hace="correo">${t('Copiar correo|Copy email')}</button></div>${detalles[p.id]?`<a class="more" href="${t(detalles[p.id][2])}">${t('Ver qué incluye|See what’s included')} →</a>`:''}${recursos.sello&&(p.archivos||[]).some(a=>a[0].endsWith('.html'))?`<a class="more" href="${t(recursos.sello)}#fichas">${t('Ver su ficha de control|See its test record')} →</a>`:''}
  <button class="more" data-ver="${proyectos[(proyectos.indexOf(p)+1)%proyectos.length].id}">${t('Siguiente proyecto →|Next project →')}</button></div></article>`
  modal.setAttribute('aria-label',raw(p.nombre))
  if(!modal.open)modal.showModal()
